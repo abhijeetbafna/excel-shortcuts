@@ -1,5 +1,5 @@
 /**
- * Pure HTML view renderers for Macbook Excel.
+ * Pure HTML view renderers for Excel Shortcut Keys.
  * Kept separate from app state & event delegation for clean separation of concerns.
  */
 import { SHORTCUTS } from '../data/shortcuts.js';
@@ -24,6 +24,29 @@ export const BRAND_LOGO_SVG = `
     <path d="M17.2 26.8c3.6-2.7 7.6-4.8 11.8-5.9 1.3-.3 2.2.1 2.1.8-.1.8-1.3 1.7-2.9 2.4-3.7 1.6-7.2 3.5-9.8 5.2-1.1.7-2.2.6-2.4-.1-.2-.6.3-1.6 1.2-2.4z" fill="var(--accent)" fill-opacity="0.72"/>
   </svg>
 `;
+
+const svg = (paths, size = 14) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+export const ICONS = {
+  windows: svg('<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/>'),
+  web: svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>', 15),
+  moon: svg('<path d="M20.354 15.354A9 9 0 0 1 8.646 3.646 9.003 9.003 0 0 0 12 21a9.003 9.003 0 0 0 8.354-5.646z"/>', 15),
+  keyboard: svg('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 13h.01M12 13h.01M16 13h.01M7 16h10"/>'),
+  alert: svg('<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>'),
+  target: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'),
+  flask: svg('<path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>'),
+  grid: svg('<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'),
+  list: svg('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  compare: svg('<path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>'),
+  copy: svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
+  download: svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>'),
+  upload: svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>'),
+  print: svg('<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'),
+  chat: svg('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', 15),
+};
 
 const SHORTCUT_BY_ID = new Map(SHORTCUTS.map((s) => [s.id, s]));
 
@@ -79,7 +102,7 @@ export function renderShortcutCard(item, state) {
     .join('');
 
   return `
-    <article class="card print-break-inside-avoid">
+    <article class="card">
       <div class="card-header">
         <div>
           <h3 class="card-title">${escapeHtml(item.title)}</h3>
@@ -145,7 +168,7 @@ export function renderFormulaCard(item, state) {
     .join('');
 
   return `
-    <article class="card print-break-inside-avoid">
+    <article class="card">
       <div class="card-header">
         <div>
           <h3 class="card-title">${escapeHtml(dName)}${dName !== item.name ? ` <span style="font-size:12px;font-weight:500;color:var(--text-subtle)">(${escapeHtml(item.name)})</span>` : ''}</h3>
@@ -160,7 +183,7 @@ export function renderFormulaCard(item, state) {
       <div class="formula-syntax"><code>${escapeHtml(syntaxStr)}</code><button class="copy-btn no-print" data-copy="${escapeHtml(exStr || syntaxStr)}">Copy</button></div>
       ${ex ? `<div style="font-size:12.5px;color:var(--text-muted)"><strong>Example:</strong> <code>${escapeHtml(exStr)}</code> → <strong>${escapeHtml(ex.result)}</strong></div>` : ''}
       ${osNote ? `<div class="callout callout-warn">${escapeHtml(osNote)}</div>` : ''}
-      <div class="card-meta no-print" style="margin-top:auto;padding-top:4px;justify-content:space-between">
+      <div class="card-meta card-footer-row no-print">
         <div style="display:flex;gap:6px;flex-wrap:wrap">${relatedHtml}</div>
         <button class="link-chip" data-open-formula="${escapeHtml(item.name)}">Details →</button>
       </div>
@@ -189,8 +212,11 @@ export function renderErrorCard(err) {
     <article class="card">
       <div class="card-header">
         <div>
-          <h3 class="card-title" style="font-family:monospace;color:var(--danger-text)">${escapeHtml(err.code)} — ${escapeHtml(err.title)}</h3>
-          <span class="tag" style="margin-top:4px;display:inline-block">${escapeHtml(err.severity)}</span>
+          <div class="card-meta" style="margin-bottom:6px">
+            <span class="error-code-pill">${escapeHtml(err.code)}</span>
+            <span class="tag">${escapeHtml(err.severity)}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(err.title)}</h3>
         </div>
       </div>
       <p class="card-desc">${escapeHtml(err.meaning)}</p>
@@ -240,7 +266,7 @@ export function renderFormulaModal(state) {
             builderFields.length
               ? `<h4 style="margin:16px 0 6px;font-size:13px;text-transform:uppercase;color:var(--text-subtle)">Guided Formula Builder</h4>
                  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-bottom:10px">
-                   ${builderFields.map((a, i) => `<label style="font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px"><span>${escapeHtml(a)}</span><input class="search-input" style="padding:6px 10px;font-size:12.5px;font-family:monospace" data-builder-idx="${i}" placeholder="${escapeHtml(a)}" value="${escapeHtml(state.builderArgs[i] ?? '')}" /></label>`).join('')}
+                   ${builderFields.map((a, i) => `<label style="font-size:12px;color:var(--text-muted);display:flex;flex-direction:column;gap:4px"><span>${escapeHtml(a)}</span><input class="text-input builder-input" data-builder-idx="${i}" placeholder="${escapeHtml(a)}" value="${escapeHtml(state.builderArgs[i] ?? '')}" /></label>`).join('')}
                  </div>
                  <div class="formula-syntax"><code id="builder-output">${escapeHtml(builtFormula)}</code><button class="copy-btn" data-copy="${escapeHtml(builtFormula)}">Copy Built</button></div>`
               : ''
@@ -291,10 +317,10 @@ export function renderCommandPalette(state, { scMatches, fmMatches }) {
     .join('');
 
   return `
-    <div class="modal-backdrop" data-close-cmd="true">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
+    <div class="modal-backdrop modal-backdrop--instant" data-close-cmd="true">
+      <div class="modal modal--instant" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
         <div class="modal-header">
-          <input id="cmd-input" type="text" class="search-input" style="max-width:none" aria-label="Search shortcuts or formulas" placeholder="Search any shortcut, keystroke (F4, Cmd+T), or formula (XLOOKUP)..." value="${escapeHtml(state.cmdQuery)}" />
+          <input id="cmd-input" type="text" class="text-input" style="flex:1;min-width:0" aria-label="Search shortcuts or formulas" placeholder="Search any shortcut, keystroke (F4, Cmd+T), or formula (XLOOKUP)..." value="${escapeHtml(state.cmdQuery)}" />
           <button class="icon-btn" data-close-cmd="true" aria-label="Close Quick Jump">Esc</button>
         </div>
         <div class="modal-body"><div class="cmd-results">${scHtml || fmHtml ? scHtml + fmHtml : '<div style="text-align:center;padding:24px;color:var(--text-subtle)">No matching shortcuts or formulas.</div>'}</div></div>
@@ -345,15 +371,15 @@ function renderBotReply(res) {
 export function renderBotWidget(state) {
   const drawer = state.botOpen
     ? `<aside class="bot-drawer no-print" id="bot-drawer" aria-label="Excel Helper">
-         <div class="bot-header"><span>💬 Excel Helper</span><button class="copy-btn" id="bot-close" aria-label="Close Excel Helper">✕</button></div>
+         <div class="bot-header"><span style="display:inline-flex;align-items:center;gap:6px">${ICONS.chat} Excel Helper</span><button class="copy-btn" id="bot-close" aria-label="Close Excel Helper">✕</button></div>
          <div class="bot-messages" id="bot-messages">
            ${state.botMessages.map((m) => (m.role === 'user' ? `<div class="bot-msg bot-msg-user">${escapeHtml(m.text)}</div>` : `<div class="bot-msg bot-msg-bot">${renderBotReply(m.res)}</div>`)).join('')}
          </div>
          <div class="bot-input-row">
-           <input id="bot-input" class="search-input" style="padding:8px 10px;font-size:13px" aria-label="Ask Excel Helper" placeholder="Ask about a shortcut, formula, or #error..." value="${escapeHtml(state.botInput)}" />
-           <button class="pill active" id="bot-send" style="border-radius:8px;padding:0 14px">Ask</button>
+           <input id="bot-input" class="text-input" style="flex:1;min-width:0;padding:8px 10px;font-size:13px" aria-label="Ask Excel Helper" placeholder="Ask about a shortcut, formula, or #error..." value="${escapeHtml(state.botInput)}" />
+           <button class="pill active" id="bot-send" style="border-radius:8px;padding:8px 14px;flex-shrink:0">Ask</button>
          </div>
        </aside>`
     : '';
-  return `${drawer}<button class="bot-fab no-print" id="bot-toggle" aria-expanded="${state.botOpen ? 'true' : 'false'}" aria-controls="bot-drawer">💬 Excel Helper</button>`;
+  return `${drawer}<button class="bot-fab no-print" id="bot-toggle" aria-expanded="${state.botOpen ? 'true' : 'false'}" aria-controls="bot-drawer">${ICONS.chat} Excel Helper</button>`;
 }

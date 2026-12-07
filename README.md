@@ -1,4 +1,4 @@
-# Macbook Excel
+# Excel Shortcut Keys
 
 A fast, offline-ready, OS-aware Excel reference web app for **macOS**, **Windows**, and **Excel for the Web** — built with zero runtime dependencies using native ES modules.
 
@@ -17,7 +17,7 @@ A fast, offline-ready, OS-aware Excel reference web app for **macOS**, **Windows
 ## Project Structure
 
 ```text
-macbook-excel/
+excel-shortcut-keys/
 ├── index.html              # App shell, CSP, SEO/OG/JSON-LD metadata
 ├── 404.html                # Branded fallback page
 ├── privacy.html            # Client-side privacy policy

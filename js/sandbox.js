@@ -283,6 +283,7 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
 
   const result = evaluateSandboxFormula(sandbox.formula, sandbox.grid);
   const isSpill = Array.isArray(result);
+  const isError = typeof result === 'string' && result.startsWith('#');
   const cols = ['A', 'B', 'C', 'D'];
 
   const rowsHtml = sandbox.grid
@@ -316,14 +317,13 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
         <span class="fx-badge">fx</span>
         <input
           id="sandbox-formula"
-          class="search-input"
-          style="max-width:none;font-family:monospace"
+          class="sandbox-input"
           aria-label="Formula input"
           value="${escapeHtml(sandbox.formula)}"
           placeholder="Type a formula like =SUM(C2:C5)"
         />
-        <div class="sandbox-result" role="status" aria-live="polite">
-          <span style="font-size:11px;color:var(--text-subtle)">${isSpill ? `SPILLED (${result.length} ROWS)` : 'RESULT'}</span>
+        <div class="sandbox-result ${isError ? 'is-error' : ''}" role="status" aria-live="polite">
+          <span style="font-size:11px;opacity:0.85">${isError ? 'ERROR' : isSpill ? `SPILLED (${result.length} ROWS)` : 'RESULT'}</span>
           <strong>${escapeHtml(isSpill ? result.join(', ') : String(result))}</strong>
         </div>
       </div>
@@ -339,11 +339,12 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
           : ''
       }
 
-      <div class="pills" style="margin:12px 0">
+      <div class="pills" style="margin:12px 0;align-items:center">
+        <span style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-subtle)">Presets:</span>
         ${presets
           .map(
             (p) =>
-              `<button class="pill ${sandbox.formula === p ? 'active' : ''}" data-sb-preset="${escapeHtml(p)}"><code>${escapeHtml(p)}</code></button>`
+              `<button class="preset-chip ${sandbox.formula === p ? 'active' : ''}" data-sb-preset="${escapeHtml(p)}"><code>${escapeHtml(p)}</code></button>`
           )
           .join('')}
       </div>

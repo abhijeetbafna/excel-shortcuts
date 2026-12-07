@@ -1,6 +1,6 @@
 {
-  "name": "Macbook Excel — Shortcuts, Formulas & Sandbox",
-  "short_name": "Macbook Excel",
+  "name": "Excel Shortcut Keys — Shortcuts, Formulas & Sandbox",
+  "short_name": "Excel Shortcut Keys",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",

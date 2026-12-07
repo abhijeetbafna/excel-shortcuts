@@ -1,0 +1,26 @@
+name: Static & Integrity Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate manifest, JSON-LD, and Service Worker assets
+        run: |
+          python3 -c "
+          import json, os, re
+          json.load(open('manifest.webmanifest'))
+          html = open('index.html').read()
+          json.loads(re.search(r'<script type=\"application/ld\+json\">(.*?)</script>', html, re.S).group(1))
+          sw = open('sw.js').read()
+          assets = re.findall(r\"'\./([^']*)'\", sw)
+          missing = [a for a in assets if a and not os.path.exists(a)]
+          assert not missing, f'Missing SW assets: {missing}'
+          print(f'Verified {len(assets)} SW assets, manifest, and JSON-LD')
+          "

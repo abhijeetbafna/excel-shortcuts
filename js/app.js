@@ -11,6 +11,7 @@ import { createSandboxState, renderSandboxView } from './sandbox.js';
 import { answerQuestion } from './bot.js';
 import {
   BRAND_LOGO_SVG,
+  ICONS,
   escapeHtml,
   formatFormulaString,
   buildFormulaFromArgs,
@@ -28,14 +29,14 @@ import {
 } from './views.js';
 
 const STORAGE_KEYS = {
-  os: 'macbook_excel_os',
-  theme: 'macbook_excel_theme',
-  favShortcuts: 'macbook_excel_fav_shortcuts',
-  favFormulas: 'macbook_excel_fav_formulas',
-  separator: 'macbook_excel_separator',
-  lang: 'macbook_excel_lang',
-  density: 'macbook_excel_density',
-  trainerBest60: 'macbook_excel_trainer_best60',
+  os: 'excel_shortcut_keys_os',
+  theme: 'excel_shortcut_keys_theme',
+  favShortcuts: 'excel_shortcut_keys_fav_shortcuts',
+  favFormulas: 'excel_shortcut_keys_fav_formulas',
+  separator: 'excel_shortcut_keys_separator',
+  lang: 'excel_shortcut_keys_lang',
+  density: 'excel_shortcut_keys_density',
+  trainerBest60: 'excel_shortcut_keys_trainer_best60',
 };
 
 const VALID_OS = new Set(['windows', 'mac', 'web']);
@@ -206,7 +207,7 @@ function startTrainer60s() {
     const timerValEl = document.getElementById('trainer-timer-val');
     const timerFillEl = document.getElementById('trainer-timer-fill');
     if (timerValEl) timerValEl.textContent = `${t.timeLeft}s`;
-    if (timerFillEl) timerFillEl.style.width = `${(t.timeLeft / 60) * 100}%`;
+    if (timerFillEl) timerFillEl.style.transform = `scaleX(${t.timeLeft / 60})`;
   }, 1000);
 }
 
@@ -249,7 +250,7 @@ function renderMainContent() {
 
   const favCount = state.favShortcuts.size + state.favFormulas.size;
   if (!favCount) {
-    return `<div class="empty-state">Your personal cheat sheet is empty. Click <strong>☆</strong> on any shortcut or formula to pin it here, then print or export.</div>`;
+    return `<div class="empty-state"><p style="margin:0 0 12px">Your personal cheat sheet is empty. Click <strong>☆</strong> on any shortcut or formula to pin it here, then print or export.</p><button class="icon-btn" data-tab="shortcuts">Browse Shortcuts</button></div>`;
   }
   const pinnedSc = SHORTCUTS.filter((s) => state.favShortcuts.has(s.id));
   const pinnedFm = FORMULAS.filter((f) => state.favFormulas.has(f.name));
@@ -257,10 +258,11 @@ function renderMainContent() {
     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap" class="no-print">
       <p style="margin:0;color:var(--text-muted);font-size:13.5px">Showing your pinned items for <strong>${escapeHtml(state.os.toUpperCase())}</strong>.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="icon-btn" id="export-md-btn">📋 Copy Markdown</button>
-        <button class="icon-btn" id="export-json-btn">⬇ Export JSON</button>
-        <label class="icon-btn" style="cursor:pointer">⬆ Import JSON<input type="file" id="import-json-input" accept=".json" style="display:none" /></label>
-        <button class="icon-btn" id="print-btn">🖨 Print / Save PDF</button>
+        <button class="icon-btn" id="export-md-btn">${ICONS.copy} Copy Markdown</button>
+        <button class="icon-btn" id="export-json-btn">${ICONS.download} Export JSON</button>
+        <label class="icon-btn" style="cursor:pointer">${ICONS.upload} Import JSON<input type="file" id="import-json-input" accept=".json" style="display:none" /></label>
+        <button class="icon-btn" id="print-btn">${ICONS.print} Print / Save PDF</button>
+        <button class="icon-btn" id="clear-favs-btn">Clear All</button>
       </div>
     </div>
     ${pinnedSc.length ? `<h3 style="margin:18px 0 4px">Pinned Shortcuts</h3><div class="grid">${pinnedSc.map((s) => renderShortcutCard(s, state)).join('')}</div>` : ''}
@@ -294,133 +296,123 @@ function render() {
       <div class="container header-inner">
         <div class="brand">
           <div class="brand-logo">${BRAND_LOGO_SVG}</div>
-          <div>
-            <h1 class="brand-title">Macbook Excel</h1>
-            <p class="brand-sub">macOS, Windows &amp; Web shortcuts, formulas &amp; sandbox</p>
-          </div>
+          <h1 class="brand-title">Excel Shortcut Keys</h1>
         </div>
+        ${
+          ['shortcuts', 'formulas', 'errors'].includes(state.tab)
+            ? `<div class="search-box header-search no-print">
+                <span class="search-icon" aria-hidden="true">${ICONS.search}</span>
+                <input id="main-search" type="text" class="search-input" aria-label="Filter ${escapeHtml(state.tab)}" placeholder="Filter ${escapeHtml(state.tab)}..." value="${escapeHtml(state.query)}" />
+                ${
+                  state.query
+                    ? `<button type="button" class="search-clear-btn" id="clear-search-btn" aria-label="Clear search">×</button>`
+                    : `<span class="search-kbd-hint" aria-hidden="true">${state.os === 'mac' ? '⌘K' : 'Ctrl+K'}</span>`
+                }
+              </div>`
+            : `<button class="icon-btn header-jump-btn no-print" id="cmd-open-btn" title="Quick Search (Cmd/Ctrl + K)">${ICONS.search} Quick Jump <kbd class="kbd-mini">${state.os === 'mac' ? '⌘K' : 'Ctrl+K'}</kbd></button>`
+        }
         <div class="header-controls no-print">
           <div class="os-switcher" role="group" aria-label="Operating System">
-            <button class="os-btn ${state.os === 'windows' ? 'active' : ''}" data-os="windows" aria-pressed="${state.os === 'windows'}">🪟 Windows</button>
+            <button class="os-btn ${state.os === 'windows' ? 'active' : ''}" data-os="windows" aria-pressed="${state.os === 'windows'}">${ICONS.windows} Windows</button>
             <button class="os-btn ${state.os === 'mac' ? 'active' : ''}" data-os="mac" aria-pressed="${state.os === 'mac'}">⌘ macOS</button>
-            <button class="os-btn ${state.os === 'web' ? 'active' : ''}" data-os="web" aria-pressed="${state.os === 'web'}">🌐 Web</button>
+            <button class="os-btn ${state.os === 'web' ? 'active' : ''}" data-os="web" aria-pressed="${state.os === 'web'}">${ICONS.web} Web</button>
           </div>
-          <button class="icon-btn" id="cmd-open-btn" title="Quick Search (Cmd/Ctrl + K)">🔍 Quick Jump <span style="font-size:11px;opacity:0.7">${state.os === 'mac' ? '⌘K' : 'Ctrl+K'}</span></button>
-          <button class="icon-btn" id="theme-toggle" aria-label="Toggle Dark/Light Theme" title="Toggle Dark/Light Theme">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
+          ${
+            ['shortcuts', 'formulas', 'errors'].includes(state.tab)
+              ? `<button class="icon-btn icon-btn--square" id="cmd-open-btn" aria-label="Quick Jump" title="Quick Search (Cmd/Ctrl + K)">${ICONS.search}</button>`
+              : ''
+          }
+          <button class="icon-btn icon-btn--square" id="theme-toggle" aria-label="Toggle Dark/Light Theme" title="Toggle Dark/Light Theme">${state.theme === 'dark' ? ICONS.sun : ICONS.moon}</button>
         </div>
       </div>
     </header>
 
-    <main class="container" id="main-content" tabindex="-1">
-      <section class="toolbar no-print">
-        <div class="toolbar-top">
+    <div class="container workspace">
+      <aside class="sidebar no-print" aria-label="Workspace navigation">
+        <div class="sidebar-group">
+          <div class="sidebar-label">Workspace</div>
           <nav class="tabs" role="tablist" aria-label="Sections">
-            <button class="tab-btn ${state.tab === 'shortcuts' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'shortcuts'}" data-tab="shortcuts">⌨️ Shortcuts <span class="badge-count">${SHORTCUTS.length}</span></button>
-            <button class="tab-btn ${state.tab === 'formulas' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'formulas'}" data-tab="formulas">𝑓𝑥 Formulas <span class="badge-count">${FORMULAS.length}</span></button>
-            <button class="tab-btn ${state.tab === 'errors' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'errors'}" data-tab="errors">⚠️ Errors <span class="badge-count">${EXCEL_ERRORS.length}</span></button>
-            <button class="tab-btn ${state.tab === 'trainer' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'trainer'}" data-tab="trainer">🎯 Trainer</button>
-            <button class="tab-btn ${state.tab === 'sandbox' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'sandbox'}" data-tab="sandbox">🧪 Sandbox</button>
-            <button class="tab-btn ${state.tab === 'favorites' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'favorites'}" data-tab="favorites">★ My Cheat Sheet <span class="badge-count">${favCount}</span></button>
+            <button class="tab-btn ${state.tab === 'shortcuts' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'shortcuts'}" data-tab="shortcuts">${ICONS.keyboard}<span>Shortcuts</span><span class="badge-count">${SHORTCUTS.length}</span></button>
+            <button class="tab-btn ${state.tab === 'formulas' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'formulas'}" data-tab="formulas"><span class="fx-tab-glyph" aria-hidden="true">fx</span><span>Formulas</span><span class="badge-count">${FORMULAS.length}</span></button>
+            <button class="tab-btn ${state.tab === 'errors' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'errors'}" data-tab="errors">${ICONS.alert}<span>Errors</span><span class="badge-count">${EXCEL_ERRORS.length}</span></button>
+            <button class="tab-btn ${state.tab === 'trainer' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'trainer'}" data-tab="trainer">${ICONS.target}<span>60s Trainer</span></button>
+            <button class="tab-btn ${state.tab === 'sandbox' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'sandbox'}" data-tab="sandbox">${ICONS.flask}<span>fx Sandbox</span></button>
+            <button class="tab-btn ${state.tab === 'favorites' ? 'active' : ''}" role="tab" aria-selected="${state.tab === 'favorites'}" data-tab="favorites"><span aria-hidden="true">★</span><span>Cheat Sheet</span><span class="badge-count">${favCount}</span></button>
           </nav>
-
-          ${
-            ['shortcuts', 'formulas', 'errors'].includes(state.tab)
-              ? `<div class="search-box">
-                  <span class="search-icon" aria-hidden="true">🔍</span>
-                  <input id="main-search" type="text" class="search-input" aria-label="Filter ${escapeHtml(state.tab)}" placeholder="Filter ${escapeHtml(state.tab)}..." value="${escapeHtml(state.query)}" />
-                  ${state.query ? `<button type="button" class="search-clear-btn" id="clear-search-btn" aria-label="Clear search">×</button>` : ''}
-                  <span class="search-kbd-hint" aria-hidden="true">${state.os === 'mac' ? '⌘K' : 'Ctrl+K'}</span>
-                </div>
-                ${
-                  state.tab !== 'errors'
-                    ? `<div class="os-switcher" role="group" aria-label="View Mode">
-                        <button class="os-btn ${state.density === 'cards' ? 'active' : ''}" data-density="cards" aria-pressed="${state.density === 'cards'}">▦ Cards</button>
-                        <button class="os-btn ${state.density === 'compact' ? 'active' : ''}" data-density="compact" aria-pressed="${state.density === 'compact'}">☰ List</button>
-                        ${state.tab === 'shortcuts' ? `<button class="os-btn ${state.density === 'compare' ? 'active' : ''}" data-density="compare" aria-pressed="${state.density === 'compare'}">⇄ Compare OS</button>` : ''}
-                      </div>`
-                    : ''
-                }`
-              : ''
-          }
         </div>
 
         ${
           state.tab === 'shortcuts' || state.tab === 'formulas'
-            ? `<div class="filter-row">
-                <div class="pills" role="group" aria-label="Category Filter">${categories.map((c) => `<button class="pill ${activeCat === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" aria-pressed="${activeCat === c}">${escapeHtml(c)}</button>`).join('')}</div>
-                ${state.tab === 'shortcuts' && state.os === 'mac' ? `<button class="icon-btn" id="mac-guide-btn">⌘ Custom Mac Keybindings Guide</button>` : ''}
-                ${
-                  state.tab === 'formulas'
-                    ? `<div class="locale-toggle">
-                        <select id="version-select" class="select-input" aria-label="Excel Version">
-                          <option value="All" ${state.formulaVersion === 'All' ? 'selected' : ''}>All Versions</option>
-                          <option value="365" ${state.formulaVersion === '365' ? 'selected' : ''}>Excel 365 Only</option>
-                          <option value="2019" ${state.formulaVersion === '2019' ? 'selected' : ''}>Excel 2019+</option>
-                          <option value="Legacy" ${state.formulaVersion === 'Legacy' ? 'selected' : ''}>All Classic (Safe)</option>
-                        </select>
-                        <select id="lang-select" class="select-input" aria-label="Excel Language">
-                          ${LANGUAGES.map((l) => `<option value="${l.code}" ${state.lang === l.code ? 'selected' : ''}>${escapeHtml(l.label)}</option>`).join('')}
-                        </select>
-                        <div class="os-switcher" role="group" aria-label="Formula Argument Separator">
-                          <button class="os-btn ${state.separator === ',' ? 'active' : ''}" data-sep="," aria-pressed="${state.separator === ','}">Comma (,)</button>
-                          <button class="os-btn ${state.separator === ';' ? 'active' : ''}" data-sep=";" aria-pressed="${state.separator === ';'}">Semicolon (;)</button>
-                        </div>
-                      </div>`
-                    : ''
-                }
+            ? `<div class="sidebar-group">
+                <div class="sidebar-label">Categories</div>
+                <div class="pills" role="group" aria-label="Category Filter">
+                  ${categories.map((c) => `<button class="pill ${activeCat === c ? 'active' : ''}" data-cat="${escapeHtml(c)}" aria-pressed="${activeCat === c}">${escapeHtml(c)}</button>`).join('')}
+                </div>
               </div>`
             : ''
         }
-      </section>
-      <h2 class="sr-only">${escapeHtml(state.tab.charAt(0).toUpperCase() + state.tab.slice(1))}</h2>
-      ${renderMainContent()}
-    </main>
+      </aside>
 
-    <footer class="site-footer container no-print">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand">
-            ${BRAND_LOGO_SVG}
-            <span>Macbook Excel</span>
-          </div>
-          <p class="footer-desc">
-            OS-aware Excel shortcut keys, localized formulas, error decoder, muscle-memory trainer, and live formula sandbox — running 100% locally in your browser.
-          </p>
-          <div class="footer-badges">
-            <span class="tag tag-version">MIT Licensed</span>
-            <span class="tag">Offline PWA</span>
-            <span class="tag">Zero Tracking</span>
-          </div>
+      <main class="stage" id="main-content" tabindex="-1">
+        <div class="stage-header no-print">
+          <h2 class="stage-title">${escapeHtml(
+            state.tab === 'favorites'
+              ? 'My Cheat Sheet'
+              : state.tab === 'errors'
+                ? 'Error Decoder'
+                : state.tab === 'trainer'
+                  ? 'Muscle-Memory Trainer'
+                  : state.tab === 'sandbox'
+                    ? 'Live Formula Sandbox'
+                    : state.tab.charAt(0).toUpperCase() + state.tab.slice(1)
+          )}</h2>
+          ${
+            state.tab === 'shortcuts' || state.tab === 'formulas'
+              ? `<div class="filter-controls">
+                  ${
+                    state.tab === 'shortcuts' && state.os === 'mac'
+                      ? `<button class="icon-btn" id="mac-guide-btn">⌘ Mac Keybindings</button>`
+                      : ''
+                  }
+                  ${
+                    state.tab === 'formulas'
+                      ? `<select id="version-select" class="select-input" aria-label="Excel Version">
+                           <option value="All" ${state.formulaVersion === 'All' ? 'selected' : ''}>All Versions</option>
+                           <option value="365" ${state.formulaVersion === '365' ? 'selected' : ''}>Excel 365</option>
+                           <option value="2019" ${state.formulaVersion === '2019' ? 'selected' : ''}>Excel 2019+</option>
+                           <option value="Legacy" ${state.formulaVersion === 'Legacy' ? 'selected' : ''}>Classic</option>
+                         </select>
+                         <select id="lang-select" class="select-input" aria-label="Excel Language">
+                           ${LANGUAGES.map((l) => `<option value="${l.code}" ${state.lang === l.code ? 'selected' : ''}>${escapeHtml(l.label)}</option>`).join('')}
+                         </select>
+                         <div class="os-switcher" role="group" aria-label="Formula Argument Separator">
+                           <button class="os-btn ${state.separator === ',' ? 'active' : ''}" data-sep="," aria-pressed="${state.separator === ','}">,</button>
+                           <button class="os-btn ${state.separator === ';' ? 'active' : ''}" data-sep=";" aria-pressed="${state.separator === ';'}">;</button>
+                         </div>`
+                      : ''
+                  }
+                  <div class="os-switcher" role="group" aria-label="View Mode">
+                    <button class="os-btn ${state.density === 'cards' ? 'active' : ''}" data-density="cards" aria-pressed="${state.density === 'cards'}">${ICONS.grid} Cards</button>
+                    <button class="os-btn ${state.density === 'compact' ? 'active' : ''}" data-density="compact" aria-pressed="${state.density === 'compact'}">${ICONS.list} List</button>
+                    ${state.tab === 'shortcuts' ? `<button class="os-btn ${state.density === 'compare' ? 'active' : ''}" data-density="compare" aria-pressed="${state.density === 'compare'}">${ICONS.compare} Compare</button>` : ''}
+                  </div>
+                </div>`
+              : ''
+          }
         </div>
+        ${renderMainContent()}
 
-        <div>
-          <h3 class="footer-heading">Tools</h3>
-          <ul class="footer-links">
-            <li><button type="button" class="footer-link-btn" data-tab="shortcuts">Shortcuts (${SHORTCUTS.length})</button></li>
-            <li><button type="button" class="footer-link-btn" data-tab="formulas">Formulas (${FORMULAS.length})</button></li>
-            <li><button type="button" class="footer-link-btn" data-tab="trainer">60s Key Trainer</button></li>
-            <li><button type="button" class="footer-link-btn" data-tab="sandbox">Live fx Sandbox</button></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 class="footer-heading">Legal &amp; Licensing</h3>
-          <ul class="footer-links">
-            <li><a href="./privacy.html">Privacy Policy</a></li>
-            <li><a href="./terms.html">Terms of Use</a></li>
-            <li><a href="./LICENSE">MIT License</a></li>
-            <li><a href="./tests/test.html">Validation Suite</a></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <span>© 2026 Macbook Excel · Open-source under the <a href="./LICENSE" style="color:var(--text-muted)">MIT License</a>.</span>
-        <span class="footer-trademarks">
-          Microsoft®, Excel®, Windows®, and Microsoft 365® are registered trademarks of Microsoft Corporation. Apple®, macOS®, and MacBook® are registered trademarks of Apple Inc. Independent reference project.
-        </span>
-      </div>
-    </footer>
+        <footer class="site-footer no-print">
+          <span>© 2026 Excel Shortcut Keys · Independent reference (not affiliated with Microsoft® or Apple®)</span>
+          <nav class="footer-nav" aria-label="Footer navigation">
+            <a href="./privacy.html">Privacy</a>
+            <a href="./terms.html">Terms</a>
+            <a href="./LICENSE">MIT License</a>
+            <a href="./tests/test.html">Tests</a>
+          </nav>
+        </footer>
+      </main>
+    </div>
 
     ${renderFormulaModal(state)}
     ${renderMacGuideModal(state.macGuideOpen)}
@@ -463,7 +455,10 @@ document.addEventListener('click', (e) => {
     if (target.dataset.tab !== 'trainer') stopTrainerTimer();
     state.tab = target.dataset.tab;
     render();
-    if (target.classList.contains('footer-link-btn')) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (target.classList.contains('footer-link-btn')) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
   } else if (target.dataset.cat) {
     if (state.tab === 'shortcuts') state.shortcutCategory = target.dataset.cat;
     else state.formulaCategory = target.dataset.cat;
@@ -536,6 +531,12 @@ document.addEventListener('click', (e) => {
     lastFocusedEl?.focus?.();
   } else if (target.id === 'print-btn') {
     window.print();
+  } else if (target.id === 'clear-favs-btn') {
+    state.favShortcuts.clear();
+    state.favFormulas.clear();
+    saveSet(STORAGE_KEYS.favShortcuts, state.favShortcuts);
+    saveSet(STORAGE_KEYS.favFormulas, state.favFormulas);
+    showToast('Cleared saved cheat sheet');
   } else if (target.id === 'export-md-btn') {
     const scRows = SHORTCUTS.filter((s) => state.favShortcuts.has(s.id)).map((s) => `| ${s.title} | ${s.bindings[state.os].supported ? s.bindings[state.os].keys.join(' + ') : 'N/A'} | ${s.category} |`);
     const fmRows = FORMULAS.filter((f) => state.favFormulas.has(f.name)).map((f) => `| ${getLocalizedFormulaName(f.name, state.lang)} | \`${formatFormulaString(getLocalizedFormulaName(f.name, state.lang), f.syntaxArgs, state.separator)}\` | Excel ${f.minVersion} |`);
@@ -544,10 +545,10 @@ document.addEventListener('click', (e) => {
     const a = document.createElement('a');
     const url = URL.createObjectURL(new Blob([JSON.stringify({ shortcuts: [...state.favShortcuts], formulas: [...state.favFormulas] }, null, 2)], { type: 'application/json' }));
     a.href = url;
-    a.download = 'macbook-excel-cheatsheet.json';
+    a.download = 'excel-shortcut-keys-cheatsheet.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Exported macbook-excel-cheatsheet.json');
+    showToast('Exported excel-shortcut-keys-cheatsheet.json');
   } else if (target.id === 'trainer-reveal') {
     state.trainer.revealed = true;
     const cur = state.trainer.pool[state.trainer.index];

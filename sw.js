@@ -1,4 +1,4 @@
-const CACHE_NAME = 'macbook-excel-v2';
+const CACHE_NAME = 'excel-shortcut-keys-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const ASSETS = [
   './js/trainer.js',
   './js/sandbox.js',
   './js/bot.js',
+  './js/theme-init.js',
 ];
 
 self.addEventListener('install', (e) => {

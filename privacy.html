@@ -3,30 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
-    <title>Privacy Policy — Macbook Excel</title>
-    <meta name="description" content="Privacy Policy for Macbook Excel. 100% client-side, zero tracking, zero cookies, and local-only browser preferences." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com;" />
+    <title>Privacy Policy — Excel Shortcut Keys</title>
+    <meta name="description" content="Privacy Policy for Excel Shortcut Keys. 100% client-side, zero tracking, zero cookies, and local-only browser preferences." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
     <link rel="stylesheet" href="./styles/main.css" />
+    <script src="./js/theme-init.js"></script>
   </head>
   <body>
     <main class="legal-shell">
       <div class="legal-topbar">
         <a href="./" class="legal-brand">
           <img src="./favicon.svg?v=5" alt="" width="28" height="28" />
-          <span>Macbook Excel</span>
+          <span>Excel Shortcut Keys</span>
         </a>
         <nav class="legal-nav" aria-label="Legal navigation">
-          <a href="./" class="link-chip" style="text-decoration: none;">← Back to App</a>
-          <a href="./terms.html" class="link-chip" style="text-decoration: none;">Terms of Use</a>
+          <a href="./" class="link-chip">← Back to App</a>
+          <a href="./terms.html" class="link-chip">Terms of Use</a>
         </nav>
       </div>
 
       <section class="legal-hero">
         <h1>Privacy Policy</h1>
-        <p class="legal-meta">Effective Date: December 7, 2026 · Applies to Macbook Excel</p>
+        <p class="legal-meta">Effective Date: December 7, 2026 · Applies to Excel Shortcut Keys</p>
         <p class="card-desc">
-          <strong>Macbook Excel</strong> is built as a pure, static, client-side web application. Everything runs directly inside your browser with zero backend servers, zero user accounts, and zero third-party tracking.
+          <strong>Excel Shortcut Keys</strong> is built as a pure, static, client-side web application. Everything runs directly inside your browser with zero backend servers, zero user accounts, and zero third-party tracking.
         </p>
         <div class="legal-summary-grid">
           <div class="legal-summary-card">
@@ -47,7 +51,7 @@
       <article class="legal-card">
         <section class="legal-section">
           <h2>1. Information We Do Not Collect</h2>
-          <p>Macbook Excel does not operate a backend database or authentication system. We do not collect, sell, rent, or share:</p>
+          <p>Excel Shortcut Keys does not operate a backend database or authentication system. We do not collect, sell, rent, or share:</p>
           <ul class="legal-list">
             <li>Personal identifiers (such as your name, email address, or account credentials).</li>
             <li>Behavioral analytics, heatmaps, session recordings, or third-party ad pixels.</li>
@@ -58,7 +62,7 @@
 
         <section class="legal-section">
           <h2>2. Local Browser Storage (localStorage)</h2>
-          <p>To remember your settings and pinned Cheat Sheet items between visits, Macbook Excel stores small preference values locally in your browser via <code>localStorage</code>:</p>
+          <p>To remember your settings and pinned Cheat Sheet items between visits, Excel Shortcut Keys stores small preference values locally in your browser via <code>localStorage</code>:</p>
           <div class="compare-wrap" style="margin: 12px 0 4px;">
             <table class="compare-table">
               <thead>
@@ -70,32 +74,32 @@
               </thead>
               <tbody>
                 <tr>
-                  <td><code>macbook_excel_os</code></td>
+                  <td><code>excel_shortcut_keys_os</code></td>
                   <td>Remembers your selected OS view (macOS, Windows, or Web).</td>
                   <td>Until cleared by user</td>
                 </tr>
                 <tr>
-                  <td><code>macbook_excel_theme</code></td>
+                  <td><code>excel_shortcut_keys_theme</code></td>
                   <td>Saves Light or Dark mode preference.</td>
                   <td>Until cleared by user</td>
                 </tr>
                 <tr>
-                  <td><code>macbook_excel_lang</code> &amp; <code>macbook_excel_separator</code></td>
+                  <td><code>excel_shortcut_keys_lang</code> &amp; <code>excel_shortcut_keys_separator</code></td>
                   <td>Saves formula localization (EN/DE/ES/FR) and comma/semicolon preference.</td>
                   <td>Until cleared by user</td>
                 </tr>
                 <tr>
-                  <td><code>macbook_excel_density</code></td>
+                  <td><code>excel_shortcut_keys_density</code></td>
                   <td>Remembers Cards, List, or Compare OS layout preference.</td>
                   <td>Until cleared by user</td>
                 </tr>
                 <tr>
-                  <td><code>macbook_excel_fav_shortcuts</code> &amp; <code>macbook_excel_fav_formulas</code></td>
+                  <td><code>excel_shortcut_keys_fav_shortcuts</code> &amp; <code>excel_shortcut_keys_fav_formulas</code></td>
                   <td>Stores your pinned items in <strong>My Cheat Sheet</strong>.</td>
                   <td>Until cleared by user</td>
                 </tr>
                 <tr>
-                  <td><code>macbook_excel_trainer_best60</code></td>
+                  <td><code>excel_shortcut_keys_trainer_best60</code></td>
                   <td>Saves your personal best score in the 60-second trainer challenge.</td>
                   <td>Until cleared by user</td>
                 </tr>
@@ -107,14 +111,14 @@
         <section class="legal-section">
           <h2>3. Offline Caching (Service Worker)</h2>
           <p>
-            Macbook Excel uses a browser Service Worker (<code>sw.js</code>) to cache static application files (HTML, CSS, JavaScript, and SVG icons) on your device so the reference works offline. This cache contains only public application code and no personal data.
+            Excel Shortcut Keys uses a browser Service Worker (<code>sw.js</code>) to cache static application files (HTML, CSS, JavaScript, and SVG icons) on your device so the reference works offline. This cache contains only public application code and no personal data.
           </p>
         </section>
 
         <section class="legal-section">
           <h2>4. URL Query Parameters</h2>
           <p>
-            When you switch tabs, filter, or open a formula, Macbook Excel updates the browser address bar with query parameters (such as <code>?os=mac&amp;tab=formulas&amp;formula=XLOOKUP</code>) so you can bookmark or share deep links. These parameters are processed locally in your browser.
+            When you switch tabs, filter, or open a formula, Excel Shortcut Keys updates the browser address bar with query parameters (such as <code>?os=mac&amp;tab=formulas&amp;formula=XLOOKUP</code>) so you can bookmark or share deep links. These parameters are processed locally in your browser.
           </p>
         </section>
 
@@ -137,14 +141,12 @@
       </article>
 
       <footer class="site-footer">
-        <div class="footer-bottom" style="border-top:none;padding-top:0">
-          <span>© 2026 Macbook Excel · Open-source under the <a href="./LICENSE" style="color:var(--text-muted)">MIT License</a>.</span>
-          <nav aria-label="Footer navigation" style="display:flex;gap:12px">
-            <a href="./" style="color:var(--text-muted);text-decoration:none">App</a>
-            <a href="./terms.html" style="color:var(--text-muted);text-decoration:none">Terms of Use</a>
-            <a href="./LICENSE" style="color:var(--text-muted);text-decoration:none">MIT License</a>
-          </nav>
-        </div>
+        <span>© 2026 Excel Shortcut Keys · <a href="./LICENSE" style="color:var(--text-muted)">MIT License</a></span>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="./">App</a>
+          <a href="./terms.html">Terms of Use</a>
+          <a href="./LICENSE">MIT License</a>
+        </nav>
       </footer>
     </main>
   </body>

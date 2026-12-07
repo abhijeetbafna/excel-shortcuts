@@ -4,7 +4,7 @@
 
 function safeReadHighScore() {
   try {
-    return Number(localStorage.getItem('macbook_excel_trainer_best60') || 0);
+    return Number(localStorage.getItem('excel_shortcut_keys_trainer_best60') || 0);
   } catch {
     return 0;
   }
@@ -96,7 +96,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
              ${trainer.missed
                .map(
                  (m) => `
-                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:var(--surface-muted);border-radius:8px">
+                 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:8px 12px;background:var(--surface-muted);border-radius:8px">
                    <span style="font-size:13px;font-weight:600">${escapeHtml(m.title)}</span>
                    ${renderKeyCombo(m.bindings[os], os)}
                  </div>`
@@ -114,7 +114,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
           <p class="card-desc">Personal Best (60s): <strong>${trainer.highScore60}</strong> · Best Streak: <strong>${trainer.bestStreak}</strong></p>
           ${missedHtml}
           <div class="trainer-actions">
-            <button class="icon-btn active" id="trainer-start-60">⏱ Play 60s Again</button>
+            <button class="icon-btn active" id="trainer-start-60">Play 60s Again</button>
             <button class="icon-btn" id="trainer-free-mode">Practice Mode</button>
           </div>
         </div>
@@ -132,12 +132,12 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
     <div class="trainer-wrap">
       <div class="trainer-stats">
         <div class="stat-pill">Score: <strong>${trainer.score}/${trainer.attempts}</strong></div>
-        <div class="stat-pill">Streak: <strong>🔥 ${trainer.streak}</strong></div>
+        <div class="stat-pill">Streak: <strong>${trainer.streak}</strong></div>
         <div class="stat-pill">Best 60s: <strong>${trainer.highScore60}</strong></div>
         ${
           trainer.timedActive
-            ? `<div class="stat-pill" style="border-color:var(--accent);color:var(--accent)">⏱ <strong id="trainer-timer-val">${trainer.timeLeft}s</strong></div>`
-            : `<button class="icon-btn active" id="trainer-start-60">⏱ Start 60s Challenge</button>`
+            ? `<div class="stat-pill" style="border-color:var(--accent);color:var(--accent)">Time: <strong id="trainer-timer-val">${trainer.timeLeft}s</strong></div>`
+            : `<button class="icon-btn active" id="trainer-start-60">Start 60s Challenge</button>`
         }
         <select id="trainer-cat" class="select-input" aria-label="Trainer Category" ${trainer.timedActive ? 'disabled' : ''}>
           ${categories
@@ -192,7 +192,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
         }
 
         <div class="trainer-actions">
-          <button class="icon-btn" id="trainer-reveal">👁 Reveal Answer</button>
+          <button class="icon-btn" id="trainer-reveal">Reveal Answer</button>
           <button class="icon-btn" id="trainer-next">Next Shortcut →</button>
         </div>
         <p style="font-size:12px;color:var(--text-subtle);margin-top:12px">
