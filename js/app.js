@@ -377,11 +377,49 @@ function render() {
     </main>
 
     <footer class="site-footer container no-print">
-      <span>Macbook Excel · 100% client-side, offline-ready</span>
-      <nav aria-label="Legal">
-        <a href="./privacy.html">Privacy Policy</a> ·
-        <a href="./terms.html">Terms of Use</a>
-      </nav>
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            ${BRAND_LOGO_SVG}
+            <span>Macbook Excel</span>
+          </div>
+          <p class="footer-desc">
+            OS-aware Excel shortcut keys, localized formulas, error decoder, muscle-memory trainer, and live formula sandbox — running 100% locally in your browser.
+          </p>
+          <div class="footer-badges">
+            <span class="tag tag-version">MIT Licensed</span>
+            <span class="tag">Offline PWA</span>
+            <span class="tag">Zero Tracking</span>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Tools</h3>
+          <ul class="footer-links">
+            <li><button type="button" class="footer-link-btn" data-tab="shortcuts">Shortcuts (${SHORTCUTS.length})</button></li>
+            <li><button type="button" class="footer-link-btn" data-tab="formulas">Formulas (${FORMULAS.length})</button></li>
+            <li><button type="button" class="footer-link-btn" data-tab="trainer">60s Key Trainer</button></li>
+            <li><button type="button" class="footer-link-btn" data-tab="sandbox">Live fx Sandbox</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Legal &amp; Licensing</h3>
+          <ul class="footer-links">
+            <li><a href="./privacy.html">Privacy Policy</a></li>
+            <li><a href="./terms.html">Terms of Use</a></li>
+            <li><a href="./LICENSE">MIT License</a></li>
+            <li><a href="./tests/test.html">Validation Suite</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Macbook Excel · Open-source under the <a href="./LICENSE" style="color:var(--text-muted)">MIT License</a>.</span>
+        <span class="footer-trademarks">
+          Microsoft®, Excel®, Windows®, and Microsoft 365® are registered trademarks of Microsoft Corporation. Apple®, macOS®, and MacBook® are registered trademarks of Apple Inc. Independent reference project.
+        </span>
+      </div>
     </footer>
 
     ${renderFormulaModal(state)}
@@ -425,6 +463,7 @@ document.addEventListener('click', (e) => {
     if (target.dataset.tab !== 'trainer') stopTrainerTimer();
     state.tab = target.dataset.tab;
     render();
+    if (target.classList.contains('footer-link-btn')) window.scrollTo({ top: 0, behavior: 'smooth' });
   } else if (target.dataset.cat) {
     if (state.tab === 'shortcuts') state.shortcutCategory = target.dataset.cat;
     else state.formulaCategory = target.dataset.cat;

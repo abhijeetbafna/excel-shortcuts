@@ -1,10 +1,11 @@
-const CACHE_NAME = 'macbook-excel-v1';
+const CACHE_NAME = 'macbook-excel-v2';
 const ASSETS = [
   './',
   './index.html',
   './404.html',
   './privacy.html',
   './terms.html',
+  './LICENSE',
   './favicon.svg',
   './og-image.svg',
   './styles/main.css',
