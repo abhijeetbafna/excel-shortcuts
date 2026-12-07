@@ -4,7 +4,7 @@
 
 function safeReadHighScore() {
   try {
-    return Number(localStorage.getItem('excelatlas_trainer_best60') || 0);
+    return Number(localStorage.getItem('macbook_excel_trainer_best60') || 0);
   } catch {
     return 0;
   }

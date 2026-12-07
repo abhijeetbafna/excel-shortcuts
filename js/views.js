@@ -1,5 +1,5 @@
 /**
- * Pure HTML view renderers for Excel Shortcut Keys.
+ * Pure HTML view renderers for Macbook Excel.
  * Kept separate from app state & event delegation for clean separation of concerns.
  */
 import { SHORTCUTS } from '../data/shortcuts.js';

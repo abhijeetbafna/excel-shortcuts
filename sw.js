@@ -1,4 +1,4 @@
-const CACHE_NAME = 'excel-shortcut-keys-v3';
+const CACHE_NAME = 'macbook-excel-v1';
 const ASSETS = [
   './',
   './index.html',

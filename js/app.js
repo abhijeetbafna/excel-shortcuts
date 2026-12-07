@@ -28,14 +28,14 @@ import {
 } from './views.js';
 
 const STORAGE_KEYS = {
-  os: 'excelatlas_os',
-  theme: 'excelatlas_theme',
-  favShortcuts: 'excelatlas_fav_shortcuts',
-  favFormulas: 'excelatlas_fav_formulas',
-  separator: 'excelatlas_separator',
-  lang: 'excelatlas_lang',
-  density: 'excelatlas_density',
-  trainerBest60: 'excelatlas_trainer_best60',
+  os: 'macbook_excel_os',
+  theme: 'macbook_excel_theme',
+  favShortcuts: 'macbook_excel_fav_shortcuts',
+  favFormulas: 'macbook_excel_fav_formulas',
+  separator: 'macbook_excel_separator',
+  lang: 'macbook_excel_lang',
+  density: 'macbook_excel_density',
+  trainerBest60: 'macbook_excel_trainer_best60',
 };
 
 const VALID_OS = new Set(['windows', 'mac', 'web']);
@@ -295,8 +295,8 @@ function render() {
         <div class="brand">
           <div class="brand-logo">${BRAND_LOGO_SVG}</div>
           <div>
-            <h1 class="brand-title">Excel Shortcut Keys</h1>
-            <p class="brand-sub">Windows, macOS &amp; Web shortcuts, formulas &amp; sandbox</p>
+            <h1 class="brand-title">Macbook Excel</h1>
+            <p class="brand-sub">macOS, Windows &amp; Web shortcuts, formulas &amp; sandbox</p>
           </div>
         </div>
         <div class="header-controls no-print">
@@ -377,7 +377,7 @@ function render() {
     </main>
 
     <footer class="site-footer container no-print">
-      <span>Excel Shortcut Keys · 100% client-side, offline-ready</span>
+      <span>Macbook Excel · 100% client-side, offline-ready</span>
       <nav aria-label="Legal">
         <a href="./privacy.html">Privacy Policy</a> ·
         <a href="./terms.html">Terms of Use</a>
@@ -505,10 +505,10 @@ document.addEventListener('click', (e) => {
     const a = document.createElement('a');
     const url = URL.createObjectURL(new Blob([JSON.stringify({ shortcuts: [...state.favShortcuts], formulas: [...state.favFormulas] }, null, 2)], { type: 'application/json' }));
     a.href = url;
-    a.download = 'excel-shortcut-keys-cheatsheet.json';
+    a.download = 'macbook-excel-cheatsheet.json';
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Exported excel-shortcut-keys-cheatsheet.json');
+    showToast('Exported macbook-excel-cheatsheet.json');
   } else if (target.id === 'trainer-reveal') {
     state.trainer.revealed = true;
     const cur = state.trainer.pool[state.trainer.index];
