@@ -25,16 +25,28 @@ export const BRAND_LOGO_SVG = `
   </svg>
 `;
 
+const SHORTCUT_BY_ID = new Map(SHORTCUTS.map((s) => [s.id, s]));
+
 export function escapeHtml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function formatFormulaString(name, args, sep) {
   return `=${name}(${args.join(sep === ';' ? '; ' : ', ')})`;
+}
+
+export function buildFormulaFromArgs(item, builderArgs, lang, separator) {
+  const dName = getLocalizedFormulaName(item.name, lang);
+  const fields = item.syntaxArgs.filter((a) => a !== '...');
+  const builtArgs = fields
+    .map((a, i) => builderArgs[i] ?? a.replace(/^\[|\]$/g, ''))
+    .filter((_, i) => !fields[i].startsWith('[') || (builderArgs[i] && builderArgs[i].trim() !== ''));
+  return formatFormulaString(dName, builtArgs, separator);
 }
 
 /** Renders OS-specific keyboard badges (or an unsupported tag). */
@@ -53,7 +65,7 @@ export function renderKeyCombo(binding, os) {
 }
 
 export function renderShortcutCard(item, state) {
-  const binding = item.bindings[state.os];
+  const binding = item.bindings[state.os] || item.bindings.windows;
   const isPinned = state.favShortcuts.has(item.id);
   const noteHtml =
     !binding.supported && binding.workaround
@@ -76,7 +88,7 @@ export function renderShortcutCard(item, state) {
             ${binding.sequence && binding.supported ? '<span class="tag">Sequence</span>' : ''}
           </div>
         </div>
-        <button class="fav-btn no-print ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button>
+        <button class="fav-btn no-print ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(item.title)}" aria-pressed="${isPinned ? 'true' : 'false'}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button>
       </div>
       <div>${renderKeyCombo(binding, state.os)}</div>
       <p class="card-desc">${escapeHtml(item.description)}</p>
@@ -90,15 +102,16 @@ export function renderCompactShortcuts(items, state) {
   const rows = items
     .map((item) => {
       const isPinned = state.favShortcuts.has(item.id);
+      const binding = item.bindings[state.os] || item.bindings.windows;
       return `<tr>
         <td><strong>${escapeHtml(item.title)}</strong></td>
-        <td>${renderKeyCombo(item.bindings[state.os], state.os)}</td>
+        <td>${renderKeyCombo(binding, state.os)}</td>
         <td><span class="tag">${escapeHtml(item.category)}</span></td>
-        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}">${isPinned ? '★' : '☆'}</button></td>
+        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(item.title)}" aria-pressed="${isPinned ? 'true' : 'false'}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button></td>
       </tr>`;
     })
     .join('');
-  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th>Action</th><th>Shortcut (${state.os.toUpperCase()})</th><th>Category</th><th class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">Action</th><th scope="col">Shortcut (${escapeHtml(state.os.toUpperCase())})</th><th scope="col">Category</th><th scope="col" class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function renderCompareTable(items, state) {
@@ -110,11 +123,11 @@ export function renderCompareTable(items, state) {
         <td>${renderKeyCombo(item.bindings.windows, 'windows')}</td>
         <td>${renderKeyCombo(item.bindings.mac, 'mac')}${item.bindings.mac.workaround ? `<div style="font-size:11.5px;color:var(--text-subtle);margin-top:4px">${escapeHtml(item.bindings.mac.workaround)}</div>` : ''}</td>
         <td>${renderKeyCombo(item.bindings.web, 'web')}${item.bindings.web.note ? `<div style="font-size:11.5px;color:var(--text-subtle);margin-top:4px">${escapeHtml(item.bindings.web.note)}</div>` : ''}</td>
-        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}">${isPinned ? '★' : '☆'}</button></td>
+        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-shortcut="${escapeHtml(item.id)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(item.title)}" aria-pressed="${isPinned ? 'true' : 'false'}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button></td>
       </tr>`;
     })
     .join('');
-  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th>Action</th><th>Windows</th><th>macOS</th><th>Excel for Web</th><th class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">Action</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Excel for Web</th><th scope="col" class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function renderFormulaCard(item, state) {
@@ -126,7 +139,7 @@ export function renderFormulaCard(item, state) {
   const osNote = item.osNotes?.[state.os];
 
   const relatedHtml = (item.relatedShortcuts || [])
-    .map((sid) => SHORTCUTS.find((s) => s.id === sid))
+    .map((sid) => SHORTCUT_BY_ID.get(sid))
     .filter(Boolean)
     .map((sc) => `<button class="link-chip" data-jump-shortcut="${escapeHtml(sc.title)}">⌨ ${escapeHtml(sc.title)}</button>`)
     .join('');
@@ -141,7 +154,7 @@ export function renderFormulaCard(item, state) {
             <span class="tag tag-version">Excel ${escapeHtml(item.minVersion)}</span>
           </div>
         </div>
-        <button class="fav-btn no-print ${isPinned ? 'pinned' : ''}" data-fav-formula="${escapeHtml(item.name)}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button>
+        <button class="fav-btn no-print ${isPinned ? 'pinned' : ''}" data-fav-formula="${escapeHtml(item.name)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(item.name)}" aria-pressed="${isPinned ? 'true' : 'false'}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button>
       </div>
       <p class="card-desc">${escapeHtml(item.summary)}</p>
       <div class="formula-syntax"><code>${escapeHtml(syntaxStr)}</code><button class="copy-btn no-print" data-copy="${escapeHtml(exStr || syntaxStr)}">Copy</button></div>
@@ -164,11 +177,11 @@ export function renderCompactFormulas(items, state) {
         <td><button class="link-chip" data-open-formula="${escapeHtml(item.name)}"><strong>${escapeHtml(dName)}</strong></button></td>
         <td><code>${escapeHtml(formatFormulaString(dName, item.syntaxArgs, state.separator))}</code></td>
         <td><span class="tag tag-version">Excel ${escapeHtml(item.minVersion)}</span></td>
-        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-formula="${escapeHtml(item.name)}">${isPinned ? '★' : '☆'}</button></td>
+        <td class="no-print"><button class="fav-btn ${isPinned ? 'pinned' : ''}" data-fav-formula="${escapeHtml(item.name)}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(item.name)}" aria-pressed="${isPinned ? 'true' : 'false'}" title="Pin to My Cheat Sheet">${isPinned ? '★' : '☆'}</button></td>
       </tr>`;
     })
     .join('');
-  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th>Formula</th><th>Syntax</th><th>Version</th><th class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return `<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">Formula</th><th scope="col">Syntax</th><th scope="col">Version</th><th scope="col" class="no-print">Pin</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 export function renderErrorCard(err) {
@@ -187,7 +200,18 @@ export function renderErrorCard(err) {
         <strong>How to Fix:</strong>
         <ul style="margin:4px 0 0;padding-left:18px;color:var(--accent)">${err.fixes.map((f) => `<li>${escapeHtml(f)}</li>`).join('')}</ul>
       </div>
-      ${err.relatedFormulas?.length ? `<div class="card-meta" style="margin-top:auto;padding-top:6px">${err.relatedFormulas.map((f) => `<button class="link-chip" data-open-formula="${escapeHtml(f)}">fx ${escapeHtml(f)}</button>`).join('')}</div>` : ''}
+      ${
+        err.relatedFormulas?.length || err.relatedShortcuts?.length
+          ? `<div class="card-meta" style="margin-top:auto;padding-top:6px">
+               ${(err.relatedFormulas || []).map((f) => `<button class="link-chip" data-open-formula="${escapeHtml(f)}">fx ${escapeHtml(f)}</button>`).join('')}
+               ${(err.relatedShortcuts || [])
+                 .map((sid) => SHORTCUT_BY_ID.get(sid))
+                 .filter(Boolean)
+                 .map((sc) => `<button class="link-chip" data-jump-shortcut="${escapeHtml(sc.title)}">⌨ ${escapeHtml(sc.title)}</button>`)
+                 .join('')}
+             </div>`
+          : ''
+      }
     </article>
   `;
 }
@@ -200,17 +224,14 @@ export function renderFormulaModal(state) {
   const dName = getLocalizedFormulaName(item.name, state.lang);
   const syntaxStr = formatFormulaString(dName, item.syntaxArgs, state.separator);
   const builderFields = item.syntaxArgs.filter((a) => a !== '...');
-  const builtArgs = builderFields
-    .map((a, i) => state.builderArgs[i] ?? a.replace(/^\[|\]$/g, ''))
-    .filter((_, i) => !builderFields[i].startsWith('[') || (state.builderArgs[i] && state.builderArgs[i].trim() !== ''));
-  const builtFormula = formatFormulaString(dName, builtArgs, state.separator);
+  const builtFormula = buildFormulaFromArgs(item, state.builderArgs, state.lang, state.separator);
 
   return `
     <div class="modal-backdrop" data-close-modal="true">
-      <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formula-modal-title">
         <div class="modal-header">
-          <div><strong style="font-size:17px">${escapeHtml(dName)}</strong><span class="tag tag-version" style="margin-left:8px">Excel ${escapeHtml(item.minVersion)}</span></div>
-          <button class="icon-btn" data-close-modal="true">✕ Close</button>
+          <div><strong id="formula-modal-title" style="font-size:17px">${escapeHtml(dName)}</strong><span class="tag tag-version" style="margin-left:8px">Excel ${escapeHtml(item.minVersion)}</span></div>
+          <button class="icon-btn" data-close-modal="true" aria-label="Close formula details">✕ Close</button>
         </div>
         <div class="modal-body">
           <p style="margin-top:0;color:var(--text-muted)">${escapeHtml(item.summary)}</p>
@@ -225,7 +246,7 @@ export function renderFormulaModal(state) {
               : ''
           }
           ${item.argDescriptions.length ? `<h4 style="margin:16px 0 6px;font-size:13px;text-transform:uppercase;color:var(--text-subtle)">Arguments</h4><ul style="margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:4px">${item.argDescriptions.map((a) => `<li><code>${escapeHtml(a.arg)}</code> — <span style="color:var(--text-muted)">${escapeHtml(a.desc)}</span></li>`).join('')}</ul>` : ''}
-          <h4 style="margin:16px 0 4px;font-size:13px;text-transform:uppercase;color:var(--text-subtle)">Examples (Separator: <code>${state.separator}</code>)</h4>
+          <h4 style="margin:16px 0 4px;font-size:13px;text-transform:uppercase;color:var(--text-subtle)">Examples (Separator: <code>${escapeHtml(state.separator)}</code>)</h4>
           ${item.examples
             .map((ex) => {
               const fStr = formatFormulaString(dName, ex.formulaArgs, state.separator);
@@ -249,11 +270,11 @@ export function renderMacGuideModal(open) {
   ];
   return `
     <div class="modal-backdrop" data-close-mac-guide="true">
-      <div class="modal" role="dialog" aria-modal="true">
-        <div class="modal-header"><strong>⌘ Mac Power Setup: Custom Keybindings</strong><button class="icon-btn" data-close-mac-guide="true">✕ Close</button></div>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mac-guide-title">
+        <div class="modal-header"><strong id="mac-guide-title">⌘ Mac Power Setup: Custom Keybindings</strong><button class="icon-btn" data-close-mac-guide="true" aria-label="Close Mac Keybindings Guide">✕ Close</button></div>
         <div class="modal-body">
           <p style="margin-top:0;color:var(--text-muted);font-size:13.5px">Excel for Mac lacks Windows <code>Alt</code> ribbon sequences, but you can bind any ribbon command natively in <strong>Tools → Customize Keyboard...</strong></p>
-          <div class="compare-wrap" style="margin:12px 0"><table class="compare-table"><thead><tr><th>Action</th><th>Menu Command in Excel for Mac</th><th>Suggested Shortcut</th></tr></thead><tbody>${mappings.map(([a, c, k]) => `<tr><td><strong>${a}</strong></td><td><code>${c}</code></td><td><code>${k}</code></td></tr>`).join('')}</tbody></table></div>
+          <div class="compare-wrap" style="margin:12px 0"><table class="compare-table"><thead><tr><th scope="col">Action</th><th scope="col">Menu Command in Excel for Mac</th><th scope="col">Suggested Shortcut</th></tr></thead><tbody>${mappings.map(([a, c, k]) => `<tr><td><strong>${escapeHtml(a)}</strong></td><td><code>${escapeHtml(c)}</code></td><td><code>${escapeHtml(k)}</code></td></tr>`).join('')}</tbody></table></div>
         </div>
       </div>
     </div>
@@ -271,10 +292,10 @@ export function renderCommandPalette(state, { scMatches, fmMatches }) {
 
   return `
     <div class="modal-backdrop" data-close-cmd="true">
-      <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="Quick Jump Command Palette">
         <div class="modal-header">
-          <input id="cmd-input" type="text" class="search-input" style="max-width:none" placeholder="Search any shortcut, keystroke (F4, Cmd+T), or formula (XLOOKUP)..." value="${escapeHtml(state.cmdQuery)}" />
-          <button class="icon-btn" data-close-cmd="true">Esc</button>
+          <input id="cmd-input" type="text" class="search-input" style="max-width:none" aria-label="Search shortcuts or formulas" placeholder="Search any shortcut, keystroke (F4, Cmd+T), or formula (XLOOKUP)..." value="${escapeHtml(state.cmdQuery)}" />
+          <button class="icon-btn" data-close-cmd="true" aria-label="Close Quick Jump">Esc</button>
         </div>
         <div class="modal-body"><div class="cmd-results">${scHtml || fmHtml ? scHtml + fmHtml : '<div style="text-align:center;padding:24px;color:var(--text-subtle)">No matching shortcuts or formulas.</div>'}</div></div>
       </div>
@@ -286,7 +307,7 @@ function renderBotReply(res) {
   if (res.type === 'shortcut') {
     const alts = (res.alternatives || []).map((a) => `<button class="link-chip" data-jump-shortcut="${escapeHtml(a.title)}">${escapeHtml(a.title)}</button>`).join('');
     return `
-      <div style="font-weight:700;margin-bottom:4px">${escapeHtml(res.item.title)} (${res.os.toUpperCase()})</div>
+      <div style="font-weight:700;margin-bottom:4px">${escapeHtml(res.item.title)} (${escapeHtml(res.os.toUpperCase())})</div>
       <div style="margin:6px 0">${renderKeyCombo(res.binding, res.os)}</div>
       <div style="font-size:12px;color:var(--text-muted)">${escapeHtml(res.item.description)}</div>
       ${res.binding.workaround ? `<div class="callout callout-danger" style="margin-top:6px">${escapeHtml(res.binding.workaround)}</div>` : ''}
@@ -300,6 +321,7 @@ function renderBotReply(res) {
       <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${escapeHtml(res.text)}</div>
       <div class="formula-syntax" style="font-size:11.5px;padding:6px 8px"><code>${escapeHtml(res.syntax)}</code><button class="copy-btn" data-copy="${escapeHtml(res.syntax)}">Copy</button></div>
       ${res.example ? `<div style="font-size:12px;margin-top:6px"><strong>Example:</strong> <code>${escapeHtml(res.example)}</code></div>` : ''}
+      ${res.explanation ? `<div style="font-size:11.5px;color:var(--text-subtle);margin-top:2px">${escapeHtml(res.explanation)}</div>` : ''}
       <div style="margin-top:8px"><button class="link-chip" data-open-formula="${escapeHtml(res.rawName)}">Open Builder →</button></div>
     `;
   }
@@ -322,16 +344,16 @@ function renderBotReply(res) {
 
 export function renderBotWidget(state) {
   const drawer = state.botOpen
-    ? `<aside class="bot-drawer no-print" aria-label="Excel Helper">
-         <div class="bot-header"><span>💬 Excel Helper</span><button class="copy-btn" id="bot-close">✕</button></div>
+    ? `<aside class="bot-drawer no-print" id="bot-drawer" aria-label="Excel Helper">
+         <div class="bot-header"><span>💬 Excel Helper</span><button class="copy-btn" id="bot-close" aria-label="Close Excel Helper">✕</button></div>
          <div class="bot-messages" id="bot-messages">
            ${state.botMessages.map((m) => (m.role === 'user' ? `<div class="bot-msg bot-msg-user">${escapeHtml(m.text)}</div>` : `<div class="bot-msg bot-msg-bot">${renderBotReply(m.res)}</div>`)).join('')}
          </div>
          <div class="bot-input-row">
-           <input id="bot-input" class="search-input" style="padding:8px 10px;font-size:13px" placeholder="Ask about a shortcut, formula, or #error..." value="${escapeHtml(state.botInput)}" />
+           <input id="bot-input" class="search-input" style="padding:8px 10px;font-size:13px" aria-label="Ask Excel Helper" placeholder="Ask about a shortcut, formula, or #error..." value="${escapeHtml(state.botInput)}" />
            <button class="pill active" id="bot-send" style="border-radius:8px;padding:0 14px">Ask</button>
          </div>
        </aside>`
     : '';
-  return `${drawer}<button class="bot-fab no-print" id="bot-toggle">💬 Excel Helper</button>`;
+  return `${drawer}<button class="bot-fab no-print" id="bot-toggle" aria-expanded="${state.botOpen ? 'true' : 'false'}" aria-controls="bot-drawer">💬 Excel Helper</button>`;
 }

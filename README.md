@@ -1,39 +1,57 @@
 # Excel Shortcut Keys
 
-An OS-aware, zero-dependency web application for mastering **Excel shortcut keys and formulas** across **Windows**, **macOS**, and **Excel for the Web**.
+A fast, offline-ready, OS-aware Excel reference web app for **Windows**, **macOS**, and **Excel for the Web** — built with zero runtime dependencies using native ES modules.
 
-## Features
+## Key Features
 
-- **OS-Aware Shortcuts & Side-by-Side Comparison:** Auto-detects your OS and lets you switch between `Windows`, `macOS`, and `Web`, or view all three side-by-side (`Compare All`), including explicit workarounds for missing Mac `Alt`-ribbon sequences and browser-hijacked keys.
-- **Formulas Reference:** Filterable function guide with Excel version badges (`All`, `2019`, `2021`, `365`), `,` vs `;` argument separator toggle, English/German/Spanish/French function name localization, copyable examples, and cross-linked shortcuts.
-- **Instant Quick Jump (`Cmd/Ctrl + K`):** Fuzzy-style search across both shortcuts and formulas.
-- **Shortcut Muscle-Memory Trainer:** Interactive flashcard mode that captures live keystrokes and tracks your score and streak.
-- **Live Mini Formula Sandbox:** Editable `A1:D5` spreadsheet grid with instant formula recalculation (`SUM`, `AVERAGE`, `IF`, `SUMIF`, `COUNTIF`, `XLOOKUP`, `TEXTJOIN`, etc.).
-- **My Cheat Sheet & Print Mode:** Pin favorite shortcuts/formulas to `localStorage` and export a clean print/PDF sheet.
-
-## Run Locally
-
-No Node.js or build step required—serve directly with Python or any static file server:
-
-```bash
-python3 -m http.server 8766
-```
-
-Then open `http://localhost:8766`.
+- **110+ OS-Aware Shortcuts:** Side-by-side `Windows`, `macOS`, and `Excel for the Web` bindings, sequence indicators (`Alt then H then O`), browser-hijack warnings, and Mac custom keybinding workarounds.
+- **96+ Excel Formulas:** Version filtering (`Excel 365`, `2019+`, `Classic`), EN/DE/ES/FR localized function names, comma vs. semicolon argument separators, and an interactive **Guided Formula Builder**.
+- **Error Decoder:** Causes, fixes, and cross-linked formulas/shortcuts for `#N/A`, `#SPILL!`, `#VALUE!`, `#REF!`, `#NAME?`, `#DIV/0!`, `#NUM!`, and `#CALC!`.
+- **Muscle-Memory Trainer:** Free practice and **60-Second Timed Challenge** with live keystroke capture, directional arrow matching, streak tracking, and missed-item review.
+- **Live Formula Sandbox:** Interactive 5×4 grid evaluating `SUM`, `AVERAGE`, `IF`, `XLOOKUP`, `VLOOKUP`, `INDEX`/`MATCH`, `FILTER`, `UNIQUE`, `SORT`, `TEXTJOIN`, nested formulas, and dynamic array spill outputs.
+- **Excel Helper:** Deterministic client-side assistant for instant formula syntax, shortcut lookups, error explanations, and formula comparisons.
+- **My Cheat Sheet:** Pin favorite shortcuts and formulas locally, export to Markdown or JSON, import JSON, and print/save as PDF.
+- **Quick Jump (`Cmd/Ctrl + K`):** Instant command palette across all shortcuts and formulas.
+- **PWA & Privacy-First:** Works offline via Service Worker (`sw.js`), stores preferences only in `localStorage`, and uses zero analytics or tracking cookies.
 
 ## Project Structure
 
 ```text
 excel-atlas/
-├── index.html          # App entry point
-├── styles/main.css     # Theme variables, keycaps, grid, print styles
+├── index.html              # App shell, CSP, SEO/OG/JSON-LD metadata
+├── 404.html                # Branded fallback page
+├── privacy.html            # Client-side privacy policy
+├── terms.html              # Terms of use & trademark notice
+├── favicon.svg             # Minimal brush-stroke brand mark
+├── og-image.svg            # Social preview card
+├── manifest.webmanifest    # PWA manifest
+├── sw.js                   # Offline-first Service Worker cache
+├── robots.txt              # Crawler rules
+├── sitemap.xml             # Sitemap
+├── styles/main.css         # Theme tokens, layout, responsive & print styles
 ├── data/
-│   ├── shortcuts.js    # Windows / macOS / Web shortcut dataset
-│   ├── formulas.js     # Formula syntax, examples, version tags
-│   └── locales.js      # EN / DE / ES / FR formula translations
-└── js/
-    ├── app.js          # State management, routing, event delegation
-    ├── search.js       # Weighted client-side search
-    ├── trainer.js      # Interactive shortcut trainer
-    └── sandbox.js      # Mini spreadsheet grid & formula evaluator
+│   ├── shortcuts.js        # 110+ shortcuts across Windows, macOS, Web
+│   ├── formulas.js         # 96+ formulas with syntax args & examples
+│   ├── locales.js          # EN, DE, ES, FR formula translations
+│   └── errors.js           # 8 Excel error decoders
+├── js/
+│   ├── app.js              # State, URL sync, focus & event delegation
+│   ├── views.js            # Pure HTML template renderers & escaping
+│   ├── search.js           # Weighted fuzzy search
+│   ├── sandbox.js          # Safe client-side formula evaluator
+│   ├── trainer.js          # Keystroke capture & 60s challenge logic
+│   └── bot.js              # Deterministic Excel Helper matcher
+└── tests/
+    └── test.html           # Automated browser validation suite
 ```
+
+## Running Locally
+
+Serve the directory with any static HTTP server (Python 3 example):
+
+```bash
+python3 -m http.server 8766
+```
+
+- App: `http://localhost:8766/`
+- Test Suite: `http://localhost:8766/tests/test.html`

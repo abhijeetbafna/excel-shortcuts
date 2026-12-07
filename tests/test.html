@@ -2,39 +2,44 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>ExcelAtlas — Automated Validation Suite</title>
+    <title>Excel Shortcut Keys — Automated Validation Suite</title>
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 820px; margin: 32px auto; padding: 0 20px; background: #0f172a; color: #e2e8f0; }
+      body { font-family: system-ui, sans-serif; max-width: 860px; margin: 32px auto; padding: 0 20px; background: #0f172a; color: #e2e8f0; }
       .pass { color: #4ade80; }
       .fail { color: #f87171; font-weight: 700; }
-      pre { background: #1e293b; padding: 14px; border-radius: 8px; overflow-x: auto; }
+      pre { background: #1e293b; padding: 14px; border-radius: 8px; overflow-x: auto; line-height: 1.5; }
     </style>
   </head>
   <body>
-    <h1>ExcelAtlas Automated Test Suite</h1>
+    <h1>Excel Shortcut Keys — Automated Test Suite</h1>
     <div id="summary">Running tests...</div>
     <pre id="log"></pre>
     <script type="module">
-      import { SHORTCUTS } from '../data/shortcuts.js';
-      import { FORMULAS } from '../data/formulas.js';
+      import { SHORTCUTS, SHORTCUT_CATEGORIES } from '../data/shortcuts.js';
+      import { FORMULAS, FORMULA_CATEGORIES } from '../data/formulas.js';
       import { EXCEL_ERRORS } from '../data/errors.js';
+      import { FORMULA_TRANSLATIONS, getLocalizedFormulaName } from '../data/locales.js';
       import { evaluateSandboxFormula, createSandboxState } from '../js/sandbox.js';
       import { answerQuestion } from '../js/bot.js';
+      import { searchShortcuts, searchFormulas } from '../js/search.js';
+      import { escapeHtml, renderKeyCombo, renderShortcutCard, buildFormulaFromArgs } from '../js/views.js';
+      import { normalizeKeyboardEvent, matchesBinding, buildPool } from '../js/trainer.js';
 
       const results = [];
-      function assert(cond, msg) {
-        results.push({ ok: Boolean(cond), msg });
+      function assert(cond, msg, detail = '') {
+        results.push({ ok: Boolean(cond), msg: cond || !detail ? msg : `${msg} (${detail})` });
       }
 
-      // 1. Dataset integrity
+      // 1. Dataset & Cross-Link Integrity
       const scIds = new Set(SHORTCUTS.map((s) => s.id));
       assert(scIds.size === SHORTCUTS.length, `No duplicate shortcut IDs (${SHORTCUTS.length})`);
       assert(SHORTCUTS.every((s) => s.bindings.windows && s.bindings.mac && s.bindings.web), 'All shortcuts have windows, mac, web bindings');
+      assert(SHORTCUTS.every((s) => SHORTCUT_CATEGORIES.includes(s.category)), 'All shortcuts belong to valid SHORTCUT_CATEGORIES');
 
       const fmNames = new Set(FORMULAS.map((f) => f.name));
       assert(fmNames.size === FORMULAS.length, `No duplicate formula names (${FORMULAS.length})`);
+      assert(FORMULAS.every((f) => FORMULA_CATEGORIES.includes(f.category)), 'All formulas belong to valid FORMULA_CATEGORIES');
 
-      // Cross-link integrity
       const brokenLinks = [];
       for (const s of SHORTCUTS) {
         for (const f of s.relatedFormulas || []) {
@@ -46,27 +51,97 @@
           if (!scIds.has(sid)) brokenLinks.push(`${f.name} -> ${sid}`);
         }
       }
-      assert(brokenLinks.length === 0, `Zero broken cross-links (found: ${brokenLinks.join(', ') || 'none'})`);
+      for (const e of EXCEL_ERRORS) {
+        for (const f of e.relatedFormulas || []) {
+          if (!fmNames.has(f)) brokenLinks.push(`${e.code} -> ${f}`);
+        }
+        for (const sid of e.relatedShortcuts || []) {
+          if (!scIds.has(sid)) brokenLinks.push(`${e.code} -> ${sid}`);
+        }
+      }
+      assert(brokenLinks.length === 0, `Zero broken cross-links across shortcuts, formulas, and errors`, brokenLinks.join(', '));
       assert(EXCEL_ERRORS.length >= 8, `Error decoder has >= 8 errors (${EXCEL_ERRORS.length})`);
 
-      // 2. Sandbox evaluator
+      const badTranslations = Object.keys(FORMULA_TRANSLATIONS).filter((k) => !fmNames.has(k));
+      assert(badTranslations.length === 0, 'All FORMULA_TRANSLATIONS keys exist in FORMULAS', badTranslations.join(', '));
+      assert(getLocalizedFormulaName('VLOOKUP', 'de') === 'SVERWEIS', 'German VLOOKUP localization resolves to SVERWEIS');
+      assert(getLocalizedFormulaName('UNKNOWN_FN', 'de') === 'UNKNOWN_FN', 'Unknown formula localization falls back cleanly');
+
+      // 2. Search Engine
+      const ifResults = searchFormulas(FORMULAS, 'if');
+      assert(ifResults[0]?.name === 'IF', 'searchFormulas("if") ranks exact match IF first');
+      assert(searchFormulas(FORMULAS, '   ').length === FORMULAS.length, 'searchFormulas whitespace returns all formulas');
+      assert(searchShortcuts(SHORTCUTS, 'cmd', 'mac').length > 0, 'searchShortcuts finds Cmd bindings on mac');
+      assert(searchShortcuts(SHORTCUTS, 'jump edge', 'windows').length > 0, 'searchShortcuts handles multi-token AND queries');
+      assert(searchShortcuts(SHORTCUTS, 'nonexistent_xyz_token', 'windows').length === 0, 'searchShortcuts returns [] for non-matching query');
+
+      // 3. Views, Escaping & XSS Prevention
+      assert(
+        escapeHtml(`<script>alert("xss")</script>'&`) === '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;&#39;&amp;',
+        'escapeHtml escapes <, >, ", \', and &'
+      );
+      const xssCard = renderShortcutCard(
+        { ...SHORTCUTS[0], title: '<img src=x onerror=alert(1)>' },
+        { os: 'windows', favShortcuts: new Set() }
+      );
+      assert(!xssCard.includes('<img src=x'), 'renderShortcutCard escapes malicious title');
+      assert(renderKeyCombo({ supported: false, keys: [] }, 'mac').includes('Not natively supported'), 'renderKeyCombo renders unsupported tag');
+      assert(renderKeyCombo({ supported: true, keys: ['Cmd', 'Option', 'A'] }, 'mac').includes('⌘ Cmd'), 'renderKeyCombo maps Mac symbols');
+      assert(renderKeyCombo({ supported: true, sequence: true, keys: ['Alt', 'H', 'O'] }, 'windows').includes('then'), 'renderKeyCombo uses "then" for sequences');
+      const vlookup = FORMULAS.find((f) => f.name === 'VLOOKUP');
+      assert(buildFormulaFromArgs(vlookup, { 0: '"A1"', 1: 'B2:C5', 2: '2' }, 'en', ';').includes('; '), 'buildFormulaFromArgs respects semicolon separator');
+
+      // 4. Sandbox Evaluator (Happy + Error + Edge Cases)
       const sb = createSandboxState();
+      assert(evaluateSandboxFormula('hello', sb.grid) === 'hello', 'Sandbox non-formula passthrough');
       assert(evaluateSandboxFormula('=SUM(C2:C5)', sb.grid) === 2600, 'Sandbox SUM(C2:C5) === 2600');
       assert(evaluateSandboxFormula('=IF(SUM(C2:C5)>2000, "Target Met", "Below")', sb.grid) === 'Target Met', 'Sandbox nested IF(SUM(...))');
+      assert(evaluateSandboxFormula('=IF(TRUE, "Yes", "No")', sb.grid) === 'Yes', 'Sandbox IF(TRUE, ...) boolean literal');
       assert(evaluateSandboxFormula('=XLOOKUP("Laptop", A2:A5, C2:C5)', sb.grid) === '1200', 'Sandbox XLOOKUP');
+      assert(evaluateSandboxFormula('=XLOOKUP("Missing", A2:A5, C2:C5, "Not Found")', sb.grid) === 'Not Found', 'Sandbox XLOOKUP fallback');
       assert(evaluateSandboxFormula('=VLOOKUP("Desk", A2:C5, 3)', sb.grid) === '800', 'Sandbox VLOOKUP');
+      assert(evaluateSandboxFormula('=VLOOKUP("Laptop", A2:C5, 4)', sb.grid) === '#REF!', 'Sandbox VLOOKUP out-of-bounds returns #REF!');
       assert(evaluateSandboxFormula('=SUMIF(B2:B5; "East"; C2:C5)', sb.grid) === 1350, 'Sandbox semicolon separator SUMIF');
-      assert(Array.isArray(evaluateSandboxFormula('=UNIQUE(B2:B5)', sb.grid)), 'Sandbox UNIQUE returns spill array');
+      assert(evaluateSandboxFormula('=ROUND(AVERAGE(C2:C5), 1)', sb.grid) === 650, 'Sandbox nested ROUND(AVERAGE(...))');
+      assert(evaluateSandboxFormula('=UPPER(TRIM("  hello   world  "))', sb.grid) === 'HELLO WORLD', 'Sandbox nested UPPER(TRIM(...))');
+      assert(evaluateSandboxFormula('=TEXTJOIN(", ", TRUE, A2:A5)', sb.grid) === 'Laptop, Monitor, Keyboard, Desk', 'Sandbox TEXTJOIN');
+      const uniq = evaluateSandboxFormula('=UNIQUE(B2:B5)', sb.grid);
+      assert(Array.isArray(uniq) && uniq.length === 2 && uniq[0] === 'East' && uniq[1] === 'West', 'Sandbox UNIQUE returns ["East", "West"]');
+      assert(evaluateSandboxFormula('=SUM(C2:C5', sb.grid) === '#SYNTAX!', 'Sandbox unclosed paren returns #SYNTAX!');
+      assert(evaluateSandboxFormula('=AVERAGE(A1:A1)', sb.grid) === '#DIV/0!', 'Sandbox AVERAGE on text returns #DIV/0!');
+      assert(evaluateSandboxFormula('=FILTER(A2:A5, B2:B5="North")', sb.grid) === '#CALC!', 'Sandbox empty FILTER returns #CALC!');
+      assert(evaluateSandboxFormula('=FOOBAR(A1)', sb.grid).startsWith('#NAME?'), 'Sandbox unknown function returns #NAME?');
+      assert(evaluateSandboxFormula('=LEN(A1)', sb.grid, 21) === '#ERROR!', 'Sandbox recursion depth guard returns #ERROR!');
 
-      // 3. Zero-cost Bot
+      // 5. Excel Helper Bot
+      assert(answerQuestion('   ', { os: 'windows', separator: ',', lang: 'en' }) === null, 'Bot returns null on whitespace query');
       const r1 = answerQuestion('how to use vlookup', { os: 'mac', separator: ',', lang: 'en' });
       assert(r1?.type === 'formula' && r1.rawName === 'VLOOKUP', 'Bot answers "how to use vlookup"');
+      const r1de = answerQuestion('how to use SVERWEIS', { os: 'windows', separator: ';', lang: 'de' });
+      assert(r1de?.type === 'formula' && r1de.rawName === 'VLOOKUP' && r1de.syntax.includes('SVERWEIS(') && r1de.syntax.includes('; '), 'Bot matches localized German SVERWEIS with semicolon');
       const r2 = answerQuestion('what is the shortcut in mac for autofit row height', { os: 'windows', separator: ',', lang: 'en' });
       assert(r2?.type === 'shortcut' && r2.os === 'mac' && r2.item.id === 'rib-autofit-row', 'Bot detects Mac OS and finds AutoFit Row Height');
       const r3 = answerQuestion('why do I get #SPILL!', { os: 'windows', separator: ',', lang: 'en' });
       assert(r3?.type === 'error' && r3.title.includes('#SPILL!'), 'Bot decodes #SPILL! error');
       const r4 = answerQuestion('VLOOKUP vs XLOOKUP', { os: 'windows', separator: ',', lang: 'en' });
       assert(r4?.type === 'compare' && r4.items.length === 2, 'Bot compares VLOOKUP vs XLOOKUP');
+      const r5 = answerQuestion('zzzzunknownquery123', { os: 'windows', separator: ',', lang: 'en' });
+      assert(r5?.type === 'fallback' && r5.suggestions.length === 4, 'Bot returns 4 suggestions on unknown query');
+
+      // 6. Shortcut Trainer
+      assert(
+        JSON.stringify(normalizeKeyboardEvent({ metaKey: true, shiftKey: true, key: 't' })) === JSON.stringify(['Cmd', 'Shift', 'T']),
+        'normalizeKeyboardEvent handles Cmd+Shift+T'
+      );
+      assert(
+        JSON.stringify(normalizeKeyboardEvent({ ctrlKey: true, key: 'ArrowDown' })) === JSON.stringify(['Ctrl', 'Down']),
+        'normalizeKeyboardEvent preserves Arrow direction (Down)'
+      );
+      assert(matchesBinding(['Ctrl', 'Down'], ['Ctrl', 'Arrow']), 'matchesBinding matches Ctrl+Down against Ctrl+Arrow');
+      assert(matchesBinding(['Cmd', 'Option', 'A'], ['Cmd', 'Alt', 'A']), 'matchesBinding treats Option and Alt as equivalent');
+      assert(!matchesBinding(['Ctrl', 'C'], ['Ctrl', 'V']), 'matchesBinding rejects mismatched keys');
+      const navPool = buildPool(SHORTCUTS, 'Navigation');
+      assert(navPool.length > 0 && navPool.every((s) => s.category === 'Navigation'), 'buildPool filters by category');
 
       const passed = results.filter((r) => r.ok).length;
       document.getElementById('summary').innerHTML =

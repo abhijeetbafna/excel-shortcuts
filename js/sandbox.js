@@ -103,7 +103,8 @@ function getNumericArgs(args, grid) {
   return args.flatMap((a) => getRangeValues(a, grid)).map(toNum).filter((n) => n !== null);
 }
 
-export function evaluateSandboxFormula(rawFormula, grid) {
+export function evaluateSandboxFormula(rawFormula, grid, depth = 0) {
+  if (depth > 20) return '#ERROR!';
   const f = rawFormula.trim();
   if (!f.startsWith('=')) return f;
 
@@ -116,7 +117,7 @@ export function evaluateSandboxFormula(rawFormula, grid) {
   const resolveArgVal = (arg) => {
     const trimmed = arg.trim();
     if (/^[A-Z0-9_.]+\(.*\)$/i.test(trimmed)) {
-      return evaluateSandboxFormula(`=${trimmed}`, grid);
+      return evaluateSandboxFormula(`=${trimmed}`, grid, depth + 1);
     }
     const pos = parseCellRef(trimmed);
     if (pos) return grid[pos.r][pos.c];
@@ -191,9 +192,15 @@ export function evaluateSandboxFormula(rawFormula, grid) {
         return arr[rowNum - 1];
       }
       case 'IF': {
-        const comp = /^(.*?)(>=|<=|<>|>|<|=)(.*)$/.exec(args[0] || '');
-        if (!comp) return '#VALUE!';
-        const ok = compareOp(resolveArgVal(comp[1].trim()), comp[2], resolveArgVal(comp[3].trim()));
+        const rawCond = (args[0] || '').trim();
+        let ok;
+        if (/^(TRUE|FALSE)$/i.test(rawCond)) {
+          ok = rawCond.toUpperCase() === 'TRUE';
+        } else {
+          const comp = /^(.*?)(>=|<=|<>|>|<|=)(.*)$/.exec(rawCond);
+          if (!comp) return '#VALUE!';
+          ok = compareOp(resolveArgVal(comp[1].trim()), comp[2], resolveArgVal(comp[3].trim()));
+        }
         return ok ? resolveArgVal(args[1] || '') : resolveArgVal(args[2] || '');
       }
       case 'SUMIF': {
@@ -282,7 +289,7 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
     .map(
       (row, rIdx) => `
       <tr>
-        <th class="sb-row-hdr">${rIdx + 1}</th>
+        <th scope="row" class="sb-row-hdr">${rIdx + 1}</th>
         ${row
           .map(
             (val, cIdx) => `
@@ -311,10 +318,11 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
           id="sandbox-formula"
           class="search-input"
           style="max-width:none;font-family:monospace"
+          aria-label="Formula input"
           value="${escapeHtml(sandbox.formula)}"
           placeholder="Type a formula like =SUM(C2:C5)"
         />
-        <div class="sandbox-result">
+        <div class="sandbox-result" role="status" aria-live="polite">
           <span style="font-size:11px;color:var(--text-subtle)">${isSpill ? `SPILLED (${result.length} ROWS)` : 'RESULT'}</span>
           <strong>${escapeHtml(isSpill ? result.join(', ') : String(result))}</strong>
         </div>
@@ -344,8 +352,8 @@ export function renderSandboxView(sandbox, separator, escapeHtml) {
         <table class="sb-table">
           <thead>
             <tr>
-              <th class="sb-row-hdr"></th>
-              ${cols.map((c) => `<th><button class="link-chip" style="border:none;background:transparent" data-sb-insert="${c}2:${c}5" title="Insert ${c}2:${c}5 into formula">${c}</button></th>`).join('')}
+              <th scope="col" class="sb-row-hdr"></th>
+              ${cols.map((c) => `<th scope="col"><button class="link-chip" style="border:none;background:transparent" data-sb-insert="${c}2:${c}5" title="Insert ${c}2:${c}5 into formula">${c}</button></th>`).join('')}
             </tr>
           </thead>
           <tbody>${rowsHtml}</tbody>

@@ -1,8 +1,12 @@
-const CACHE_NAME = 'excel-shortcut-keys-v2';
+const CACHE_NAME = 'excel-shortcut-keys-v3';
 const ASSETS = [
   './',
   './index.html',
+  './404.html',
+  './privacy.html',
+  './terms.html',
   './favicon.svg',
+  './og-image.svg',
   './styles/main.css',
   './manifest.webmanifest',
   './data/shortcuts.js',
@@ -14,6 +18,7 @@ const ASSETS = [
   './js/search.js',
   './js/trainer.js',
   './js/sandbox.js',
+  './js/bot.js',
 ];
 
 self.addEventListener('install', (e) => {
@@ -31,13 +36,19 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
+
   e.respondWith(
     fetch(e.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
         return res;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
 });

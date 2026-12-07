@@ -28,6 +28,23 @@ const STOP_WORDS = new Set([
   'mac', 'macos', 'apple', 'windows', 'win', 'pc', 'web', 'online', 'browser',
 ]);
 
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+const SYNONYM_MATCHERS = Object.entries(SYNONYMS).map(([k, v]) => [
+  new RegExp(`\\b${escapeRegex(k)}\\b`, 'g'),
+  v,
+]);
+
+const FORMULA_MATCHERS = FORMULAS.map((f) => {
+  const names = [f.name, ...Object.values(FORMULA_TRANSLATIONS[f.name] || {})];
+  return {
+    formula: f,
+    patterns: names.map((name) => new RegExp(`\\b${escapeRegex(name.toUpperCase())}\\b`)),
+  };
+});
+
 function detectOsFromQuery(q, fallbackOs) {
   if (/\b(mac|macos|apple|osx)\b/i.test(q)) return 'mac';
   if (/\b(windows|win|pc)\b/i.test(q)) return 'windows';
@@ -37,8 +54,8 @@ function detectOsFromQuery(q, fallbackOs) {
 
 function cleanQuery(raw) {
   let q = raw.toLowerCase().replace(/[?!.,]+/g, ' ');
-  for (const [k, v] of Object.entries(SYNONYMS)) {
-    q = q.replace(new RegExp(`\\b${k}\\b`, 'g'), v);
+  for (const [re, v] of SYNONYM_MATCHERS) {
+    q = q.replace(re, v);
   }
   const tokens = q.split(/\s+/).filter((t) => t && !STOP_WORDS.has(t));
   return tokens.join(' ');
@@ -47,14 +64,9 @@ function cleanQuery(raw) {
 function findMentionedFormulas(raw) {
   const upper = raw.toUpperCase();
   const hits = [];
-  for (const f of FORMULAS) {
-    if (new RegExp(`\\b${f.name}\\b`).test(upper)) {
-      hits.push(f);
-    } else {
-      const trans = FORMULA_TRANSLATIONS[f.name];
-      if (trans && Object.values(trans).some((t) => new RegExp(`\\b${t}\\b`).test(upper))) {
-        hits.push(f);
-      }
+  for (const { formula, patterns } of FORMULA_MATCHERS) {
+    if (patterns.some((re) => re.test(upper))) {
+      hits.push(formula);
     }
   }
   return hits;
@@ -126,7 +138,7 @@ export function answerQuestion(rawText, { os, separator, lang }) {
   const scMatches = searchShortcuts(SHORTCUTS, cleaned || raw, targetOs);
   if (scMatches.length > 0 && (wantsShortcut || cleaned.length > 1)) {
     const top = scMatches[0];
-    const binding = top.bindings[targetOs];
+    const binding = top.bindings[targetOs] || top.bindings.windows;
     return {
       type: 'shortcut',
       os: targetOs,

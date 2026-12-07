@@ -2,13 +2,21 @@
  * Interactive Shortcut Muscle-Memory Trainer
  */
 
+function safeReadHighScore() {
+  try {
+    return Number(localStorage.getItem('excelatlas_trainer_best60') || 0);
+  } catch {
+    return 0;
+  }
+}
+
 export function createTrainerState(shortcuts) {
   return {
     category: 'All',
     index: 0,
     streak: 0,
     bestStreak: 0,
-    highScore60: Number(localStorage.getItem('excelatlas_trainer_best60') || 0),
+    highScore60: safeReadHighScore(),
     score: 0,
     attempts: 0,
     revealed: false,
@@ -28,7 +36,12 @@ export function buildPool(shortcuts, category) {
       (category === 'All' || s.category === category) &&
       s.bindings.windows.supported // ensure valid baseline
   );
-  return [...filtered].sort(() => Math.random() - 0.5);
+  const arr = [...filtered];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 export function normalizeKeyboardEvent(e) {
@@ -41,7 +54,7 @@ export function normalizeKeyboardEvent(e) {
   const raw = e.key;
   const ignore = ['Meta', 'Control', 'Alt', 'Shift', 'CapsLock', 'Tab'];
   if (!ignore.includes(raw)) {
-    if (raw.startsWith('Arrow')) keys.push('Arrow');
+    if (raw.startsWith('Arrow')) keys.push(raw.replace('Arrow', ''));
     else if (raw === ' ') keys.push('Space');
     else if (raw === 'Enter') keys.push('Enter');
     else if (raw === 'Backspace') keys.push('Backspace');
@@ -62,9 +75,16 @@ export function matchesBinding(pressed, targetKeys) {
     if (low === 'option') return 'alt';
     return low;
   };
+  const arrowDirs = new Set(['left', 'right', 'up', 'down']);
   const a = [...new Set(pressed.map(norm))].sort();
   const b = [...new Set(targetKeys.map(norm))].sort();
-  return a.length === b.length && a.every((v, i) => v === b[i]);
+  if (a.length !== b.length) return false;
+  if (a.every((v, i) => v === b[i])) return true;
+  if (b.includes('arrow')) {
+    const aNorm = a.map((k) => (arrowDirs.has(k) ? 'arrow' : k)).sort();
+    return aNorm.every((v, i) => v === b[i]);
+  }
+  return false;
 }
 
 export function renderTrainerView(trainer, os, categories, renderKeyCombo, escapeHtml) {
@@ -106,7 +126,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
   if (!current) {
     return `<div class="empty-state">No shortcuts available for this category.</div>`;
   }
-  const binding = current.bindings[os];
+  const binding = current.bindings[os] || current.bindings.windows;
 
   return `
     <div class="trainer-wrap">
@@ -116,7 +136,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
         <div class="stat-pill">Best 60s: <strong>${trainer.highScore60}</strong></div>
         ${
           trainer.timedActive
-            ? `<div class="stat-pill" style="border-color:var(--accent);color:var(--accent)">⏱ <strong>${trainer.timeLeft}s</strong></div>`
+            ? `<div class="stat-pill" style="border-color:var(--accent);color:var(--accent)">⏱ <strong id="trainer-timer-val">${trainer.timeLeft}s</strong></div>`
             : `<button class="icon-btn active" id="trainer-start-60">⏱ Start 60s Challenge</button>`
         }
         <select id="trainer-cat" class="select-input" aria-label="Trainer Category" ${trainer.timedActive ? 'disabled' : ''}>
@@ -131,21 +151,21 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
 
       ${
         trainer.timedActive
-          ? `<div class="timer-bar"><div class="timer-fill" style="width:${(trainer.timeLeft / 60) * 100}%"></div></div>`
+          ? `<div class="timer-bar"><div id="trainer-timer-fill" class="timer-fill" style="width:${(trainer.timeLeft / 60) * 100}%"></div></div>`
           : ''
       }
 
       <div class="trainer-card">
-        <div class="tag">${escapeHtml(current.category)} · ${os.toUpperCase()}</div>
+        <div class="tag">${escapeHtml(current.category)} · ${escapeHtml(os.toUpperCase())}</div>
         <h2 class="trainer-prompt">${escapeHtml(current.title)}</h2>
         <p class="card-desc">${escapeHtml(current.description)}</p>
 
         ${
           !binding.supported
             ? `<div class="callout callout-danger" style="max-width:480px;margin:12px auto">
-                 Not natively supported on ${os.toUpperCase()}. ${escapeHtml(binding.workaround || '')}
+                 Not natively supported on ${escapeHtml(os.toUpperCase())}. ${escapeHtml(binding.workaround || '')}
                </div>`
-            : `<div class="trainer-capture-box" tabindex="0" id="trainer-capture">
+            : `<div class="trainer-capture-box" tabindex="0" id="trainer-capture" role="application" aria-label="Shortcut key capture area">
                  ${
                    trainer.pressedKeys.length
                      ? `<div class="key-combo">${trainer.pressedKeys.map((k) => `<kbd class="kbd">${escapeHtml(k)}</kbd>`).join('<span class="key-sep">+</span>')}</div>`
@@ -156,7 +176,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
 
         ${
           trainer.feedback
-            ? `<div class="callout ${trainer.feedback.ok ? 'callout-success' : 'callout-danger'}" style="max-width:480px;margin:12px auto">
+            ? `<div class="callout ${trainer.feedback.ok ? 'callout-success' : 'callout-danger'}" role="status" aria-live="polite" style="max-width:480px;margin:12px auto">
                  ${escapeHtml(trainer.feedback.text)}
                </div>`
             : ''
@@ -165,7 +185,7 @@ export function renderTrainerView(trainer, os, categories, renderKeyCombo, escap
         ${
           trainer.revealed
             ? `<div style="margin-top:14px">
-                 <div style="font-size:12px;color:var(--text-subtle);margin-bottom:6px">Expected on ${os.toUpperCase()}:</div>
+                 <div style="font-size:12px;color:var(--text-subtle);margin-bottom:6px">Expected on ${escapeHtml(os.toUpperCase())}:</div>
                  ${renderKeyCombo(binding, os)}
                </div>`
             : ''
