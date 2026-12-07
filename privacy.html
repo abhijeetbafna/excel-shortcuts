@@ -5,25 +5,144 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;" />
     <title>Privacy Policy — Macbook Excel</title>
+    <meta name="description" content="Privacy Policy for Macbook Excel. 100% client-side, zero tracking, zero cookies, and local-only browser preferences." />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5" />
     <link rel="stylesheet" href="./styles/main.css" />
   </head>
   <body>
-    <main class="container" style="padding: 40px 20px; max-width: 760px;">
-      <p><a href="./" class="link-chip" style="text-decoration: none;">← Back to Macbook Excel</a></p>
-      <article class="card" style="margin-top: 16px;">
-        <h1 class="brand-title" style="font-size: 24px;">Privacy Policy</h1>
-        <p class="text-subtle" style="font-size: 13px;">Last updated: December 7, 2026</p>
-        <p><strong>Macbook Excel</strong> is a static, client-side web application designed with privacy by default.</p>
-        <h3>1. Data We Collect</h3>
-        <p>We do <strong>not</strong> collect, transmit, sell, or store personal data on any backend server. There are no user accounts, no analytics scripts, and no advertising trackers.</p>
-        <h3>2. Browser Storage (localStorage)</h3>
-        <p>Your preferences (selected OS, theme, formula separator, language, pinned cheat sheet items, and trainer 60-second high score) are stored locally in your browser via <code>localStorage</code> under <code>macbook_excel_*</code> keys. You can clear this data at any time through your browser settings.</p>
-        <h3>3. Cookies</h3>
-        <p>This site does not set or use tracking cookies.</p>
-        <h3>4. Hosting Infrastructure Logs</h3>
-        <p>Standard static web hosting providers may temporarily log basic HTTP request metadata (such as IP address and user-agent) for security and DDoS protection.</p>
+    <main class="legal-shell">
+      <div class="legal-topbar">
+        <a href="./" class="legal-brand">
+          <img src="./favicon.svg?v=5" alt="" width="28" height="28" />
+          <span>Macbook Excel</span>
+        </a>
+        <nav class="legal-nav" aria-label="Legal navigation">
+          <a href="./" class="link-chip" style="text-decoration: none;">← Back to App</a>
+          <a href="./terms.html" class="link-chip" style="text-decoration: none;">Terms of Use</a>
+        </nav>
+      </div>
+
+      <section class="legal-hero">
+        <h1>Privacy Policy</h1>
+        <p class="legal-meta">Effective Date: December 7, 2026 · Applies to Macbook Excel</p>
+        <p class="card-desc">
+          <strong>Macbook Excel</strong> is built as a pure, static, client-side web application. Everything runs directly inside your browser with zero backend servers, zero user accounts, and zero third-party tracking.
+        </p>
+        <div class="legal-summary-grid">
+          <div class="legal-summary-card">
+            <strong>Zero Data Collection</strong>
+            <span>No names, emails, telemetry, or analytics are ever collected or transmitted.</span>
+          </div>
+          <div class="legal-summary-card">
+            <strong>No Tracking Cookies</strong>
+            <span>We do not set advertising, session, or cross-site tracking cookies.</span>
+          </div>
+          <div class="legal-summary-card">
+            <strong>100% Local Storage</strong>
+            <span>Your preferences and pinned items stay strictly on your own device.</span>
+          </div>
+        </div>
+      </section>
+
+      <article class="legal-card">
+        <section class="legal-section">
+          <h2>1. Information We Do Not Collect</h2>
+          <p>Macbook Excel does not operate a backend database or authentication system. We do not collect, sell, rent, or share:</p>
+          <ul class="legal-list">
+            <li>Personal identifiers (such as your name, email address, or account credentials).</li>
+            <li>Behavioral analytics, heatmaps, session recordings, or third-party ad pixels.</li>
+            <li>Keystrokes from the <strong>Muscle-Memory Trainer</strong> — key events are evaluated strictly in memory in real time and are never recorded or sent over the network.</li>
+            <li>Formulas or grid data entered in the <strong>Live Formula Sandbox</strong> or questions typed into <strong>Excel Helper</strong>.</li>
+          </ul>
+        </section>
+
+        <section class="legal-section">
+          <h2>2. Local Browser Storage (localStorage)</h2>
+          <p>To remember your settings and pinned Cheat Sheet items between visits, Macbook Excel stores small preference values locally in your browser via <code>localStorage</code>:</p>
+          <div class="compare-wrap" style="margin: 12px 0 4px;">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">Storage Key</th>
+                  <th scope="col">Purpose</th>
+                  <th scope="col">Retention</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>macbook_excel_os</code></td>
+                  <td>Remembers your selected OS view (macOS, Windows, or Web).</td>
+                  <td>Until cleared by user</td>
+                </tr>
+                <tr>
+                  <td><code>macbook_excel_theme</code></td>
+                  <td>Saves Light or Dark mode preference.</td>
+                  <td>Until cleared by user</td>
+                </tr>
+                <tr>
+                  <td><code>macbook_excel_lang</code> &amp; <code>macbook_excel_separator</code></td>
+                  <td>Saves formula localization (EN/DE/ES/FR) and comma/semicolon preference.</td>
+                  <td>Until cleared by user</td>
+                </tr>
+                <tr>
+                  <td><code>macbook_excel_density</code></td>
+                  <td>Remembers Cards, List, or Compare OS layout preference.</td>
+                  <td>Until cleared by user</td>
+                </tr>
+                <tr>
+                  <td><code>macbook_excel_fav_shortcuts</code> &amp; <code>macbook_excel_fav_formulas</code></td>
+                  <td>Stores your pinned items in <strong>My Cheat Sheet</strong>.</td>
+                  <td>Until cleared by user</td>
+                </tr>
+                <tr>
+                  <td><code>macbook_excel_trainer_best60</code></td>
+                  <td>Saves your personal best score in the 60-second trainer challenge.</td>
+                  <td>Until cleared by user</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="legal-section">
+          <h2>3. Offline Caching (Service Worker)</h2>
+          <p>
+            Macbook Excel uses a browser Service Worker (<code>sw.js</code>) to cache static application files (HTML, CSS, JavaScript, and SVG icons) on your device so the reference works offline. This cache contains only public application code and no personal data.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>4. URL Query Parameters</h2>
+          <p>
+            When you switch tabs, filter, or open a formula, Macbook Excel updates the browser address bar with query parameters (such as <code>?os=mac&amp;tab=formulas&amp;formula=XLOOKUP</code>) so you can bookmark or share deep links. These parameters are processed locally in your browser.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>5. Static Hosting Infrastructure Logs</h2>
+          <p>
+            When you load the site over the internet, the underlying static hosting or CDN provider may temporarily process standard HTTP request metadata (such as IP address, timestamp, and user-agent) solely to deliver files reliably and protect against abuse or DDoS attacks.
+          </p>
+        </section>
+
+        <section class="legal-section">
+          <h2>6. Your Control &amp; Data Deletion</h2>
+          <p>
+            Because all user preferences live exclusively on your device, you have complete control at all times. You can export your Cheat Sheet to JSON/Markdown, or erase all stored preferences instantaneously by clearing site data in your browser settings.
+          </p>
+          <div class="legal-callout">
+            <strong>Questions?</strong> You can review the complete source code and data handling directly in the repository — every feature is transparent and runs locally.
+          </div>
+        </section>
       </article>
+
+      <footer class="site-footer">
+        <span>Macbook Excel · Privacy-First Reference</span>
+        <nav aria-label="Footer navigation">
+          <a href="./">App</a> ·
+          <a href="./terms.html">Terms of Use</a>
+        </nav>
+      </footer>
     </main>
   </body>
 </html>

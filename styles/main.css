@@ -1001,6 +1001,143 @@ button {
   text-decoration: underline;
 }
 
+/* Legal Pages (Privacy Policy & Terms of Use) */
+.legal-shell {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.legal-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.legal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.legal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legal-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
+}
+
+.legal-hero h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.legal-meta {
+  font-size: 13px;
+  color: var(--text-subtle);
+  margin: 0 0 18px;
+}
+
+.legal-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.legal-summary-card {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.legal-summary-card strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.legal-summary-card span {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.legal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.legal-section h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  color: var(--text);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-section p {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+.legal-section p:last-child {
+  margin-bottom: 0;
+}
+
+.legal-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.65;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-callout {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 12px 14px;
+  border-radius: 0 8px 8px 0;
+  font-size: 13.5px;
+  color: var(--text);
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .legal-hero,
+  .legal-card {
+    padding: 20px;
+  }
+}
+
 @media (max-width: 640px) {
   .container {
     padding: 0 14px;
